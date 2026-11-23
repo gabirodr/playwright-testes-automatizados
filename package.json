@@ -1,0 +1,17 @@
+{
+  "name": "playwright-poc",
+  "version": "1.0.0",
+  "description": "Testes E2E para loja Saucedemo",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:login": "npx playwright test tests/login.spec.js",
+    "test:headed": "HEADED=true npx playwright test",
+    "test:debug": "npx playwright test --debug",
+    "show-report": "npx playwright show-report"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.65.1",
+    "playwright": "^1.65.1"
+  }
+}

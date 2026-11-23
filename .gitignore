@@ -1,0 +1,59 @@
+# ============================================================
+# .gitignore - Arquivo padrão do Git
+# Lista quais arquivos/diretórios o Git deve IGNORAR
+# ============================================================
+
+# Dependências do Node.js (instaladas por npm)
+node_modules/
+
+# Dependências do Yarn
+yarn.lock
+
+# Dependências do pnpm
+pnpm-lock.yaml
+
+# ============================================================
+# Arquivos de teste (Playwright)
+# ============================================================
+
+# Screenshots gerados quando testes falham
+test-results/
+screenshots/
+test-artifacts/
+
+# Relatório HTML do Playwright
+playwright-report/
+report.html
+
+# Logs de execução
+logs/*.log
+
+# Dados de teste temporários
+test-data/
+
+# ============================================================
+# Arquivos de configuração do VS Code
+# ============================================================
+
+.vscode/
+*.code-workspace
+
+# ============================================================
+# Arquivos temporários e backups
+# ============================================================
+
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# ============================================================
+# Arquivos de compilação (se for usar TypeScript)
+# ============================================================
+
+dist/
+build/
+*.tsbuildinfo
