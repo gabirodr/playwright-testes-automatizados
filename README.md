@@ -1,21 +1,28 @@
 # Playwright E2E - Loja Saucedemo
 
 Projeto de testes automatizados de ponta a ponta (E2E) usando **Playwright em JavaScript** (sem TypeScript).
-A automação testa o fluxo de login em https://www.saucedemo.com.
+A automação testa o fluxo de login em https://www.saucedemo.com, um site de demonstração feito para treinar automação de testes.
+Os usuários e senhas usados no projeto são os **públicos** do próprio Saucedemo.
+
+## O que os testes cobrem
+
+1. Login com usuário válido (`standard_user`) entra na loja
+2. Login com usuário bloqueado (`locked_out_user`) mostra erro
+3. Login com senha inválida mostra erro
 
 ## Estrutura do projeto
 
 ```
-playwright-js/
-├── constants/          # URLs, tempos, usuários, produtos (valores globais)
-├── elements/           # Seletores de DOM (buttons, inputs, etc.)
-├── features/           # Especificação em Gherkin (BDd, documentação)
-├── logs/               # Arquivos de log gerados em cada execução
-├── pages/              # Page Object Model (comportamento da página)
-├── tests/              # Arquivos de teste reais (specs)
-├── playwright.config.js# Configuração do Playwright
-├── package.json        # Dependências e scripts
-└── README.md           # Este arquivo
+playwright-testes-automatizados/
+├── constants/             # URLs, tempos, usuários, produtos (valores globais)
+├── elements/              # Seletores de DOM (botões, campos, etc.)
+├── features/              # Especificação em Gherkin (BDD, documentação)
+├── logs/                  # Logger e arquivos de log gerados em cada execução
+├── pages/                 # Page Object Model (comportamento da página)
+├── tests/                 # Arquivos de teste reais (specs)
+├── playwright.config.js   # Configuração do Playwright
+├── package.json           # Dependências e scripts
+└── README.md              # Este arquivo
 ```
 
 ## O que cada pasta faz
@@ -25,39 +32,40 @@ playwright-js/
 | `features/` | `login.feature` | 📖 **Documentação em Gherkin** (BDD) — regras do negócio |
 | `tests/` | `login.spec.js` | 💻 **Código que roda** — o teste real no navegador |
 | `pages/` | `loginPage.js` | 🧠 Comportamento da página (Page Object Model) |
-| `elements/` | `loginForm.js` | 🔍 Seletores de DOM (inputs, botões) |
+| `elements/` | `loginForm.js` | 🔍 Seletores de DOM (campos, botões) |
 | `constants/` | `index.js` | 🔢 URLs, tempos, usuários, produtos |
 | `logs/` | `logger.js` | 📝 Eventos gravados em arquivo a cada execução |
 
 ### Como funciona a separação
 
 - **`features/`**: arquivo `.feature` em formato Gherkin com sintaxe `Given/When/Then`.
-  Serve como **documentação** da regra de negócio. Pode ser lida por pessoa não-técnica.
+  Serve como **documentação** da regra de negócio e pode ser lido por pessoas não técnicas.
 - **`tests/`**: arquivos `.js` com o **código real** do Playwright.
   São os testes que o navegador executa automaticamente.
 - **`pages/`**: classes que encapsulam o comportamento de cada página.
-  Evita duplicação de código e facilita a manutenção.
-- **`elements/`**: arquivos com os seletores de DOM (não devem mudar com o design).
-- **`constants/`**: valores globais (senhas, tempos, URLs) centralizados.
+  Evitam duplicação de código e facilitam a manutenção.
+- **`elements/`**: arquivos com os seletores de DOM, que ficam isolados para que uma mudança na tela seja corrigida em um lugar só.
+- **`constants/`**: valores globais (usuários, senhas de demonstração, tempos, URLs) centralizados.
 
 ## Regras de ouro usadas
 
-1. **Page Object Model** - cada página tem uma classe com comportamento,
-   não os seletores ficam espalhados no código de teste.
-2. **Seletores estáveis** - prefere `data-testid`, `name` e `role` em
-   vez de CSS/XPath posicionais (quebram com mudanças de design).
-3. **Constantes centralizadas** - tudo que pode mudar (URL, senha,
-   timeout) fica em `constants/`.
-4. **BDd em português** - os arquivos `.feature` documentam o que o
+1. **Page Object Model** - cada página tem uma classe com o seu comportamento,
+   para que os seletores não fiquem espalhados pelo código dos testes.
+2. **Seletores estáveis** - prefere o atributo de teste do site (`data-test`),
+   `name` e `role` em vez de CSS/XPath posicionais, que quebram com mudanças de design.
+3. **Constantes centralizadas** - tudo que pode mudar (URL, usuário, senha,
+   tempo de espera) fica em `constants/`, sem valores escritos direto nos testes.
+4. **Esperas em vez de checagem única** - as verificações esperam o resultado
+   aparecer (por exemplo, `expect(page).toHaveURL(...)` e `waitFor`), em vez de olhar a tela uma vez só.
+5. **BDD em português** - os arquivos `.feature` documentam o que o
    teste faz, sem depender do código.
-5. **Event log** - `logs/logger.js` grava cada passo em um arquivo.
+6. **Log de eventos** - `logs/logger.js` grava os eventos de cada execução em um arquivo.
 
 ## Ferramentas usadas
 
-- **Playwright** - framework de testes E2E (navegador chromium)
-- **JavaScript (Node.js)** - linguagem usada em todos os arquivos
+- **Playwright** - framework de testes E2E (navegador Chromium)
+- **JavaScript (Node.js 20 ou mais recente)** - linguagem e ambiente de execução
 - **Gherkin** - linguagem de especificação para BDD (arquivos `.feature`)
-- **Node.js** - runtime JavaScript
 
 ## Como rodar os testes
 
@@ -101,7 +109,7 @@ Isso abre o **Playwright Inspector**, uma janela que executa o teste passo a pas
 
 ## Como adicionar um novo teste
 
-1. Crie uma nova pasta `tests/novo-teste.spec.js`
+1. Crie um novo arquivo `tests/novo-teste.spec.js`
 2. Importe o Page Object da página que você vai usar
 3. Siga o padrão `test.describe` → `test.beforeEach` → `test(...)`
 4. Execute com `npx playwright test`
@@ -120,14 +128,3 @@ Feature: Título da funcionalidade
     Quando [ação]
     Então [resultado esperado]
 ```
-
-## Dicas de boas práticas
-
-- **Não hardcode** dados em testes, use `constants/`
-- **Use selectors estáveis** (`data-testid`, `name`, `role`)
-- **Crie classes Page** para ações repetidas
-- **Facilite a manutenção**: o que muda hoje, pode quebrar amanhã
-
-## Licença
-
-MIT
