@@ -61,11 +61,18 @@ playwright-js/
 
 ## Como rodar os testes
 
+### Requisitos
+
+- **Node.js 20 ou mais recente** (https://nodejs.org)
+
 ### 1. Instalar as dependências
 
 ```bash
 npm install
+npx playwright install chromium
 ```
+
+O segundo comando baixa o navegador que o Playwright usa nos testes.
 
 ### 2. Rodar os testes
 
@@ -74,28 +81,23 @@ npm install
 npx playwright test
 
 # Somente o teste de login
-npx playwright test tests/login.spec.js
+npm run test:login
 
 # Com relatório HTML
 npx playwright test --reporter=html
 npx playwright show-report
 ```
 
-### 3. Modo head (visual)
+O navegador abre **visível** por padrão. Para rodar sem janela, troque
+`headless: false` por `headless: true` no `playwright.config.js`.
 
-Se quiser ver o navegador abrindo e executando:
-
-```bash
-HEADED=true npx playwright test
-```
-
-### 4. Modo debug
+### 3. Modo debug
 
 ```bash
-npx playwright test --debug
+npm run test:debug
 ```
 
-Isso abre o Chrome DevTools com o teste parado para depuração.
+Isso abre o **Playwright Inspector**, uma janela que executa o teste passo a passo.
 
 ## Como adicionar um novo teste
 
@@ -104,7 +106,7 @@ Isso abre o Chrome DevTools com o teste parado para depuração.
 3. Siga o padrão `test.describe` → `test.beforeEach` → `test(...)`
 4. Execute com `npx playwright test`
 
-## Como atualizar o BDd (`features/*.feature`)
+## Como atualizar o BDD (`features/*.feature`)
 
 O arquivo `.feature` é **apenas documentação**. Ele não é executado pelo
 Playwright. Se quiser manter os cenários atualizados, edite o arquivo
