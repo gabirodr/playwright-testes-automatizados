@@ -6,7 +6,6 @@
   "scripts": {
     "test": "npx playwright test",
     "test:login": "npx playwright test tests/login.spec.js",
-    "test:headed": "HEADED=true npx playwright test",
     "test:debug": "npx playwright test --debug",
     "show-report": "npx playwright show-report"
   },
