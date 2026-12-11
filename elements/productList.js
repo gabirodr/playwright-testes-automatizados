@@ -2,26 +2,44 @@
 //  elements/productList.js
 //  Seletores da lista de produtos na página de inventário.
 //
-//  Mais como verificar se um produto está presente, não ficamos
-//  só com seletores de DOM. Vamos usar a "role" de acessibilidade
-//  (list, listitem) que é mais estável e assistiva.
+//  O Saucedemo usa o atributo data-test (e NÃO data-testid).
+//  Esses valores foram conferidos direto no site.
 //  ============================================================
 
 const PRODUCT_LIST = {
-  // A lista de produtos (role="list")
-  list: '[data-testid="inventory-list"]',
+  // A lista com todos os produtos
+  list: '[data-test="inventory-list"]',
 
-  // Um item individual da lista (role="listitem")
-  item: '[data-testid="inventory-item-"]',
+  // Um item individual da lista (existe um por produto)
+  item: '[data-test="inventory-item"]',
 
-  // Botão de adicionar ao carrinho em cada item
-  addToCart: '[data-testid="add-to-cart"]',
+  // Nome do produto dentro de um item
+  itemName: '[data-test="inventory-item-name"]',
 
-  // Quantidade de itens no carrinho (ícone + número)
-  cartBadge: '[data-testid="shopping-cart-badge"]',
+  // Quantidade de itens no carrinho (a bolinha em cima do ícone).
+  // Só existe na tela quando há pelo menos 1 item no carrinho.
+  cartBadge: '[data-test="shopping-cart-badge"]',
 
   // Link do carrinho
-  cartLink: '[data-testid="shopping-cart-link"]',
+  cartLink: '[data-test="shopping-cart-link"]',
 };
 
-module.exports = { PRODUCT_LIST };
+// O botão "Add to cart" tem o nome do produto dentro do data-test:
+//   "Sauce Labs Backpack" -> add-to-cart-sauce-labs-backpack
+// Por isso ele é uma função, e não um texto fixo.
+function addToCartButton(productName) {
+  return `[data-test="add-to-cart-${toSlug(productName)}"]`;
+}
+
+// Mesma lógica para o botão "Remove" (aparece depois de adicionar).
+function removeButton(productName) {
+  return `[data-test="remove-${toSlug(productName)}"]`;
+}
+
+// Transforma o nome do produto no formato usado pelo site:
+// minúsculas e espaços trocados por hífen.
+function toSlug(productName) {
+  return productName.toLowerCase().replace(/ /g, '-');
+}
+
+module.exports = { PRODUCT_LIST, addToCartButton, removeButton };

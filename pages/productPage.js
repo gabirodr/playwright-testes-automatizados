@@ -3,13 +3,16 @@
 //  Classe que representa a página de inventário (lista de produtos).
 //
 //  Responsável pelas ações na tela de produtos:
-//  - verificar se um produto está na lista
-//  - adicionar um produto ao carrinho
-//  - abrir o carrinho e verificar itens
-//  - navegar até a tela de checkout
+//  - esperar a lista carregar
+//  - adicionar / remover um produto do carrinho
+//  - abrir o carrinho
+//
+//  IMPORTANTE: esta classe NÃO faz asserções (expect). Ela só
+//  executa ações e devolve "locators". Quem decide se o resultado
+//  está certo é o teste (.spec.js), usando expect.
 //  ============================================================
 
-const { PRODUCT_LIST } = require('../elements/productList');
+const { PRODUCT_LIST, addToCartButton, removeButton } = require('../elements/productList');
 const { TIMEOUTS } = require('../constants/index');
 
 class ProductPage {
@@ -18,47 +21,58 @@ class ProductPage {
   }
 
   /**
-   * Espera a lista de produtos carregar (role="list" aparece).
+   * Espera a lista de produtos carregar.
    */
   async waitForProducts() {
-    await this.page.waitForSelector(PRODUCT_LIST.list, { timeout: TIMEOUTS.long });
+    await this.page.locator(PRODUCT_LIST.list).waitFor({ state: 'visible', timeout: TIMEOUTS.long });
   }
 
   /**
-   * Verifica se um produto específico está na lista.
-   * @param {string} productName - O nome exato do produto (ex.: "Sauce Labs Backpack")
-   * @returns {boolean} true se o produto foi encontrado na lista
+   * Devolve os itens da lista de produtos (um locator).
+   * Um locator "espera sozinho" dentro do expect:
+   *   await expect(productPage.items()).toHaveCount(6);
    */
-  async productExists(productName) {
-    // Seleciona um item com o texto do produto dentro
-    const selector = `${PRODUCT_LIST.item}:has-text("${productName}")`;
-    await this.page.waitForSelector(selector, { timeout: TIMEOUTS.short });
-    return true;
+  items() {
+    return this.page.locator(PRODUCT_LIST.item);
   }
 
   /**
-   * Adiciona um produto ao carrinho de compras.
+   * Devolve o item de um produto específico, procurando pelo nome.
+   * @param {string} productName - Nome exato (ex.: "Sauce Labs Backpack")
+   */
+  product(productName) {
+    return this.page.locator(PRODUCT_LIST.item).filter({ hasText: productName });
+  }
+
+  /**
+   * Adiciona um produto ao carrinho.
    * @param {string} productName - O nome do produto a ser adicionado
    */
   async addProductToCart(productName) {
-    const selector = `${PRODUCT_LIST.item}:has-text("${productName}") ${PRODUCT_LIST.addToCart}`;
-    await this.page.click(selector, { timeout: TIMEOUTS.normal });
+    await this.page.locator(addToCartButton(productName)).click({ timeout: TIMEOUTS.normal });
   }
 
   /**
-   * Abre o carrinho de compras clicando no link do carrinho.
+   * Remove um produto do carrinho, pela própria lista de produtos.
+   * @param {string} productName - O nome do produto a ser removido
+   */
+  async removeProductFromCart(productName) {
+    await this.page.locator(removeButton(productName)).click({ timeout: TIMEOUTS.normal });
+  }
+
+  /**
+   * Devolve o locator da bolinha com a quantidade do carrinho.
+   * Atenção: ela NÃO existe quando o carrinho está vazio.
+   */
+  cartBadge() {
+    return this.page.locator(PRODUCT_LIST.cartBadge);
+  }
+
+  /**
+   * Abre o carrinho de compras clicando no ícone do carrinho.
    */
   async openCart() {
-    await this.page.click(PRODUCT_LIST.cartLink, { timeout: TIMEOUTS.normal });
-  }
-
-  /**
-   * Verifica se um produto está no carrinho (tela de checkout).
-   * @param {string} productName - O nome do produto esperado no carrinho
-   */
-  async productInCart(productName) {
-    const selector = `${PRODUCT_LIST.item}:has-text("${productName}")`;
-    await this.page.waitForSelector(selector, { timeout: TIMEOUTS.short });
+    await this.page.locator(PRODUCT_LIST.cartLink).click({ timeout: TIMEOUTS.normal });
   }
 }
 
