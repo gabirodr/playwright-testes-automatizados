@@ -16,8 +16,9 @@
 
 const { test, expect } = require("@playwright/test");
 const { LoginPage } = require("../pages/loginPage");
+const { LOGIN_FORM } = require("../elements/loginForm");
 const { USERS } = require("../constants/index");
-const { info, error } = require("../logs/logger");
+const { info } = require("../logs/logger");
 
 // Nossos "it"/"describe" do Playwright são chamados de "test" e
 // "test.describe". Cada "test" é um cenário isolado.
@@ -44,24 +45,18 @@ test.describe("Login no Saucedemo", () => {
     // Executa o login
     await loginPage.login(dados.username, dados.password);
 
-    // Verifica se o login foi bem-sucedido
-    const ok = await loginPage.isLoginSuccessful();
+    // O teste falha se a lista de produtos não aparecer.
+    // Esse expect espera sozinho a URL mudar (não precisa de "sleep").
+    // O caminho vem do loginForm.js e é completado com o baseURL do config.
+    await expect(page).toHaveURL(LOGIN_FORM.successRedirect);
 
-    // Registrar no log
-    if (ok) {
-      info("Login bem-sucedido! Usuário acessou a lista de produtos.");
-    } else {
-      error("Falha no login - ainda está na tela de login.");
-    }
-
-    // O teste falha se a lista de produtos não aparecer
-    await expect(page).toHaveURL(/inventory\.html/);
+    info("Login bem-sucedido! Usuário acessou a lista de produtos.");
   });
 
   // ============================================================
   // Cenário 2: Login com usuário "locked_out_user" deve falhar
   // ============================================================
-  test("login com usuário bloqueado deve mostrar erro", async ({ page }) => {
+  test("login com usuário bloqueado deve mostrar erro", async () => {
     info("Iniciando teste - login de usuário bloqueado...");
 
     const dados = USERS.locked;
@@ -69,32 +64,29 @@ test.describe("Login no Saucedemo", () => {
     // Executa o login
     await loginPage.login(dados.username, dados.password);
 
-    // Verifica se a mensagem de erro apareceu
+    // Verifica se a mensagem de erro apareceu.
     // O Saucedemo exibe: "Epic sadface: Sorry, this user has been locked out."
-    const mensagem = await loginPage.getErrorMessage();
+    // toContainText espera a mensagem aparecer e tenta de novo até o timeout.
+    await expect(loginPage.errorMessage()).toContainText("locked out");
 
-    info(`Mensagem de erro retornada: "${mensagem}"`);
-
-    // Verificação com Expect
-    expect(mensagem).toContain("locked out");
+    info("Mensagem de erro de usuário bloqueado exibida.");
   });
 
   // ============================================================
   // Cenário 3: Login com senha errada deve falhar
   // ============================================================
-  test("login com senha inválida deve mostrar erro", async ({ page }) => {
+  test("login com senha inválida deve mostrar erro", async () => {
     info("Iniciando teste - login com senha inválida...");
 
     // Usamos o usuário válido, mas senha errada
     await loginPage.login(USERS.valid.username, "senha-errada");
 
-    // Verifica se a mensagem de erro apareceu
+    // Verifica se a mensagem de erro apareceu.
     // O Saucedemo exibe: "Epic sadface: Username and password do not match any user in this service"
-    const mensagem = await loginPage.getErrorMessage();
+    await expect(loginPage.errorMessage()).toContainText(
+      "Username and password do not match"
+    );
 
-    
-    info(`Mensagem de erro retornada: "${mensagem}"`);
-
-    expect(mensagem).toContain("Username and password do not match");
+    info("Mensagem de erro de senha inválida exibida.");
   });
 });
