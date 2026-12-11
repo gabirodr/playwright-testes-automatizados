@@ -23,6 +23,7 @@ playwright-testes-automatizados/
 ├── constants/             # URLs, tempos, usuários, produtos (valores globais)
 ├── elements/              # Seletores de DOM (botões, campos, etc.)
 ├── features/              # Especificação em Gherkin (BDD, documentação)
+├── fixtures/              # Preparações prontas que os testes recebem (ex.: já logada)
 ├── logs/                  # Logger e arquivos de log gerados em cada execução
 ├── pages/                 # Page Object Model (comportamento da página)
 ├── tests/                 # Arquivos de teste reais (specs)
@@ -39,6 +40,7 @@ playwright-testes-automatizados/
 | `tests/` | `login.spec.js` | 💻 **Código que roda** — o teste real no navegador |
 | `tests/` | `produtos.spec.js` | 💻 Testes da lista de produtos e do carrinho |
 | `tests/` | `checkout.spec.js` | 💻 Testes do fluxo de compra (checkout) |
+| `fixtures/` | `index.js` | 🧩 Preparações reutilizáveis (login pronto, páginas prontas) |
 | `pages/` | `loginPage.js`, `productPage.js`, `cartPage.js`, `checkoutPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
 | `elements/` | `loginForm.js`, `productList.js`, `cart.js`, `checkout.js` | 🔍 Seletores de DOM (campos, botões) |
 | `constants/` | `index.js` | 🔢 URLs, tempos, usuários, produtos |
@@ -52,6 +54,8 @@ playwright-testes-automatizados/
   São os testes que o navegador executa automaticamente.
 - **`pages/`**: classes que encapsulam o comportamento de cada página.
   Evitam duplicação de código e facilitam a manutenção.
+- **`fixtures/`**: preparações que os testes pedem como parâmetro (por exemplo, `productPage` já logada),
+  para não repetir o login em cada arquivo.
 - **`elements/`**: arquivos com os seletores de DOM, que ficam isolados para que uma mudança na tela seja corrigida em um lugar só.
 - **`constants/`**: valores globais (usuários, senhas de demonstração, tempos, URLs) centralizados.
 
@@ -129,8 +133,9 @@ Isso abre o **Playwright Inspector**, uma janela que executa o teste passo a pas
 ## Como adicionar um novo teste
 
 1. Crie um novo arquivo `tests/novo-teste.spec.js`
-2. Importe o Page Object da página que você vai usar
-3. Siga o padrão `test.describe` → `test.beforeEach` → `test(...)`
+2. Importe `test` e `expect` de `../fixtures` e peça as fixtures que você precisa
+   (por exemplo, `async ({ productPage }) => { ... }`)
+3. Siga o padrão `test.describe` → `test(...)`
 4. Execute com `npx playwright test`
 
 ## Como atualizar o BDD (`features/*.feature`)

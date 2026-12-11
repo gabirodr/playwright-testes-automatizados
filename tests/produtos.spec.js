@@ -15,29 +15,16 @@
 //  aparecer.
 //  ============================================================
 
-const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../pages/loginPage');
-const { ProductPage } = require('../pages/productPage');
-const { CartPage } = require('../pages/cartPage');
-const { USERS, PRODUCTS } = require('../constants/index');
+const { test, expect } = require('../fixtures');
+const { PRODUCTS } = require('../constants/index');
 
+// Pré-condição de todos os cenários: estar logada na lista de produtos.
+// A fixture "productPage" (fixtures/index.js) já entrega isso pronto.
 test.describe('Produtos e carrinho no Saucedemo', () => {
-  let productPage;
-
-  // Pré-condição de todos os cenários: estar logada na lista de produtos.
-  test.beforeEach(async ({ page }) => {
-    const loginPage = new LoginPage(page);
-    productPage = new ProductPage(page);
-
-    await loginPage.open();
-    await loginPage.login(USERS.valid.username, USERS.valid.password);
-    await productPage.waitForProducts();
-  });
-
   // ============================================================
   // Cenário 1: a lista mostra todos os produtos
   // ============================================================
-  test('lista de produtos deve exibir 6 produtos', async () => {
+  test('lista de produtos deve exibir 6 produtos', async ({ productPage }) => {
     await expect(productPage.items()).toHaveCount(6);
     await expect(productPage.product(PRODUCTS['Sauce Labs Backpack'])).toBeVisible();
   });
@@ -45,7 +32,7 @@ test.describe('Produtos e carrinho no Saucedemo', () => {
   // ============================================================
   // Cenário 2: adicionar um produto atualiza o carrinho
   // ============================================================
-  test('adicionar produto deve atualizar o carrinho', async ({ page }) => {
+  test('adicionar produto deve atualizar o carrinho', async ({ productPage, cartPage, page }) => {
     const nome = PRODUCTS['Sauce Labs Backpack'];
 
     await productPage.addProductToCart(nome);
@@ -57,7 +44,6 @@ test.describe('Produtos e carrinho no Saucedemo', () => {
     await productPage.openCart();
     await expect(page).toHaveURL(/cart\.html/);
 
-    const cartPage = new CartPage(page);
     await expect(cartPage.items()).toHaveCount(1);
     await expect(cartPage.product(nome)).toBeVisible();
   });
@@ -65,7 +51,7 @@ test.describe('Produtos e carrinho no Saucedemo', () => {
   // ============================================================
   // Cenário 3: remover um produto esvazia o carrinho
   // ============================================================
-  test('remover produto deve esvaziar o carrinho', async () => {
+  test('remover produto deve esvaziar o carrinho', async ({ productPage }) => {
     const nome = PRODUCTS['Sauce Labs Bike Light'];
 
     await productPage.addProductToCart(nome);
