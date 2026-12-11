@@ -29,8 +29,16 @@ const PRODUCTS = {
   'Sauce Labs Bike Light': 'Sauce Labs Bike Light',
 };
 
+// Dados fictícios do cliente para preencher o checkout
+const CUSTOMER = {
+  firstName: 'Maria',
+  lastName: 'Silva',
+  postalCode: '30000-000',
+};
+
 module.exports = {
   TIMEOUTS,
   USERS,
   PRODUCTS,
+  CUSTOMER,
 };
