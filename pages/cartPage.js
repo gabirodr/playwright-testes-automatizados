@@ -8,7 +8,6 @@
 //  ============================================================
 
 const { CART } = require('../elements/cart');
-const { TIMEOUTS } = require('../constants/index');
 
 class CartPage {
   constructor(page) {
@@ -34,7 +33,7 @@ class CartPage {
    * Clica em "Checkout" para seguir para a próxima etapa da compra.
    */
   async checkout() {
-    await this.page.locator(CART.checkoutButton).click({ timeout: TIMEOUTS.normal });
+    await this.page.locator(CART.checkoutButton).click();
   }
 }
 
