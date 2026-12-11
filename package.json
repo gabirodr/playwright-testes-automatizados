@@ -8,6 +8,8 @@
     "test:login": "npx playwright test tests/login.spec.js",
     "test:produtos": "npx playwright test tests/produtos.spec.js",
     "test:checkout": "npx playwright test tests/checkout.spec.js",
+    "test:headed": "npx playwright test --headed",
+    "test:ui": "npx playwright test --ui",
     "test:debug": "npx playwright test --debug",
     "show-report": "npx playwright show-report"
   },

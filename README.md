@@ -106,10 +106,19 @@ npx playwright test --reporter=html
 npx playwright show-report
 ```
 
-O navegador abre **visível** por padrão. Para rodar sem janela, troque
-`headless: false` por `headless: true` no `playwright.config.js`.
+Por padrão os testes rodam **sem janela** (headless), que é mais rápido.
 
-### 3. Modo debug
+### 3. Acompanhar os testes na tela
+
+```bash
+# Abre o navegador visível enquanto o teste roda
+npm run test:headed
+
+# Abre o UI Mode: lista de testes, botão de play e linha do tempo com cada passo
+npm run test:ui
+```
+
+### 4. Modo debug
 
 ```bash
 npm run test:debug

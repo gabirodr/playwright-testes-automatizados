@@ -21,7 +21,7 @@ module.exports = defineConfig({
   // Opções do navegador: tudo o que mexe com a aba fica aqui dentro
   use: {
     baseURL: 'https://www.saucedemo.com',
-    headless: false,          // false = o navegador abre visível
+    headless: true,           // true = roda sem janela (use --headed para ver)
     viewport: { width: 1280, height: 720 },
     actionTimeout: 5000,      // limite de cada ação (clicar, preencher)
     locale: 'pt-BR',
