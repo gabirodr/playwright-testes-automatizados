@@ -20,7 +20,7 @@ Os usuários e senhas usados no projeto são os **públicos** do próprio Sauced
 
 ```
 playwright-testes-automatizados/
-├── constants/             # URLs, tempos, usuários, produtos (valores globais)
+├── constants/             # Usuários, produtos, dados do cliente (valores dos testes)
 ├── elements/              # Seletores de DOM (botões, campos, etc.)
 ├── features/              # Especificação em Gherkin (BDD, documentação)
 ├── fixtures/              # Preparações prontas que os testes recebem (ex.: já logada)
@@ -43,7 +43,7 @@ playwright-testes-automatizados/
 | `fixtures/` | `index.js` | 🧩 Preparações reutilizáveis (login pronto, páginas prontas) |
 | `pages/` | `loginPage.js`, `productPage.js`, `cartPage.js`, `checkoutPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
 | `elements/` | `loginForm.js`, `productList.js`, `cart.js`, `checkout.js` | 🔍 Seletores de DOM (campos, botões) |
-| `constants/` | `index.js` | 🔢 URLs, tempos, usuários, produtos |
+| `constants/` | `index.js` | 🔢 Usuários, produtos, dados do cliente |
 | `logs/` | `logger.js` | 📝 Eventos gravados em arquivo a cada execução |
 
 ### Como funciona a separação
@@ -57,7 +57,8 @@ playwright-testes-automatizados/
 - **`fixtures/`**: preparações que os testes pedem como parâmetro (por exemplo, `productPage` já logada),
   para não repetir o login em cada arquivo.
 - **`elements/`**: arquivos com os seletores de DOM, que ficam isolados para que uma mudança na tela seja corrigida em um lugar só.
-- **`constants/`**: valores globais (usuários, senhas de demonstração, tempos, URLs) centralizados.
+- **`constants/`**: valores usados pelos testes (usuários e senhas de demonstração, produtos, dados do cliente) centralizados.
+- **`playwright.config.js`**: configuração do Playwright, incluindo a URL do site (`baseURL`) e o tempo padrão de cada ação (`actionTimeout`).
 
 ## Regras de ouro usadas
 
@@ -65,13 +66,19 @@ playwright-testes-automatizados/
    para que os seletores não fiquem espalhados pelo código dos testes.
 2. **Seletores estáveis** - prefere o atributo de teste do site (`data-test`),
    `name` e `role` em vez de CSS/XPath posicionais, que quebram com mudanças de design.
-3. **Constantes centralizadas** - tudo que pode mudar (URL, usuário, senha,
-   tempo de espera) fica em `constants/`, sem valores escritos direto nos testes.
+3. **Valores centralizados** - usuários, senhas e dados de teste ficam em `constants/`,
+   e a URL e o tempo de espera ficam no `playwright.config.js`, sem valores
+   escritos direto nos testes.
 4. **Esperas em vez de checagem única** - as verificações esperam o resultado
    aparecer (por exemplo, `expect(page).toHaveURL(...)` e `waitFor`), em vez de olhar a tela uma vez só.
 5. **BDD em português** - os arquivos `.feature` documentam o que o
    teste faz, sem depender do código.
 6. **Log de eventos** - `logs/logger.js` grava os eventos de cada execução em um arquivo.
+7. **Fixtures para a preparação** - o que todo teste precisa antes de começar
+   (como estar logada) fica em `fixtures/`, e o teste só pede o que usa.
+8. **Evidências de falha** - quando um teste falha, o Playwright guarda uma captura
+   de tela e o trace (passo a passo) em `test-results/`. Para abrir um trace:
+   `npx playwright show-trace test-results/<pasta-do-teste>/trace.zip`.
 
 ## Ferramentas usadas
 
