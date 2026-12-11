@@ -2,11 +2,10 @@
 //  tests/login.spec.js
 //  Teste E2E de login no Saucedemo.
 //
-//  Fluxo que testa:
-//  1. Acessar a página de login
-//  2. Fazer login com usuário válido (deve entrar com sucesso)
-//  3. Fazer login com usuário "locked_out_user" (deve falhar com erro)
-//  4. Login com senha errada (deve falhar com erro)
+//  Cenários:
+//  1. Login com usuário válido (deve entrar na loja)
+//  2. Login com usuário "locked_out_user" (deve mostrar erro)
+//  3. Login com senha errada (deve mostrar erro)
 //
 //  Como rodar:
 //  npx playwright test tests/login.spec.js
@@ -45,9 +44,8 @@ test.describe("Login no Saucedemo", () => {
     // Executa o login
     await loginPage.login(dados.username, dados.password);
 
-    // O teste falha se a lista de produtos não aparecer.
-    // Esse expect espera sozinho a URL mudar (não precisa de "sleep").
-    // O caminho vem do loginForm.js e é completado com o baseURL do config.
+    // Confirma que foi para a lista de produtos. O caminho vem do
+    // loginForm.js e é completado com o baseURL do config.
     await expect(page).toHaveURL(LOGIN_FORM.successRedirect);
 
     info("Login bem-sucedido! Usuário acessou a lista de produtos.");
