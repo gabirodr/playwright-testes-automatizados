@@ -2,13 +2,17 @@
 //  tests/produtos.spec.js
 //  Testes da lista de produtos e do carrinho no Saucedemo.
 //
+//  Cenários:
+//  1. A lista exibe os 6 produtos
+//  2. Adicionar um produto atualiza o carrinho
+//  3. Remover o produto esvazia o carrinho
+//
 //  Como rodar:
 //  npx playwright test tests/produtos.spec.js
 //
-//  Repare na diferença para o login.spec.js: aqui TODA verificação
-//  usa "await expect(locator)...". Esse tipo de expect fica
-//  tentando de novo até o timeout, igual a você olhando a tela
-//  até o elemento aparecer. Por isso não precisa de "sleep".
+//  As verificações usam "await expect(locator)...", que tenta de
+//  novo até o timeout, como alguém olhando a tela até o elemento
+//  aparecer.
 //  ============================================================
 
 const { test, expect } = require('@playwright/test');

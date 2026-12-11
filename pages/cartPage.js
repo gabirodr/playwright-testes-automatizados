@@ -2,9 +2,11 @@
 //  pages/cartPage.js
 //  Classe que representa a página do carrinho (/cart.html).
 //
-//  Antes, a verificação "produto está no carrinho" ficava no
-//  ProductPage e usava os seletores da lista de produtos. Agora
-//  o carrinho tem a sua própria página, como no site de verdade.
+//  - items(): devolve os itens que estão no carrinho
+//  - product(nome): devolve o item de um produto específico
+//  - checkout(): clica em "Checkout" para iniciar a compra
+//
+//  Esta classe NÃO faz asserções (expect): quem verifica é o teste.
 //  ============================================================
 
 const { CART } = require('../elements/cart');

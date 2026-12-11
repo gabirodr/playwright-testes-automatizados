@@ -23,7 +23,7 @@ const USERS = {
   },
 };
 
-// Nomes de produtos usados nos testes (opcional, para verificação)
+// Nomes dos produtos usados nos testes (iguais aos exibidos no site)
 const PRODUCTS = {
   'Sauce Labs Backpack': 'Sauce Labs Backpack',
   'Sauce Labs Bike Light': 'Sauce Labs Bike Light',
