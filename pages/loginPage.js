@@ -7,9 +7,11 @@
 //    e salva como atributo para usar nas ações abaixo
 //  - open(): navega até a página de login
 //  - login(usuario, senha): preenche e envia o formulário
-//  - isLoginSuccessful(): verifica se o login deu certo
-//    (verifica se a URL mudou para a lista de produtos)
-//  - getErrorMessage(): retorna a mensagem de erro, se houver
+//  - errorMessage(): devolve o locator da mensagem de erro
+//    (quem verifica o texto é o teste, com expect)
+//
+//  IMPORTANTE: esta classe NÃO faz asserções (expect). Ela só
+//  executa ações e devolve "locators".
 //  ============================================================
 
 const { LOGIN_FORM } = require('../elements/loginForm');
@@ -43,33 +45,15 @@ class LoginPage {
     return this;
   }
 
- /**
-  * Verifica se o login foi bem-sucedido.
- * Espera a URL mudar para /inventory.html (até 8 segundos).
- * @returns {Promise<boolean>} true se o login foi aceito; false se o prazo acabou
- */
-  async isLoginSuccessful() {
-  try {
-    await this.page.waitForURL(/inventory\.html/, { timeout: TIMEOUTS.normal });
-    return true;
-    } catch {
-    return false;
-    }
-}
-
- /**
- * Espera a mensagem de erro aparecer e devolve o texto dela.
- * Se ela não aparecer dentro do prazo, o Playwright dá erro de tempo esgotado.
- * @returns {Promise<string>} O texto da mensagem de erro
- */
- async getErrorMessage() {
-  const erro = this.page.locator(LOGIN_FORM.errorMessage);
-  await erro.waitFor({ state: 'visible', timeout: TIMEOUTS.normal });
-  const texto = await erro.textContent();
-  return texto.trim();
+  /**
+   * Devolve o locator da mensagem de erro do login.
+   * Quem verifica o texto é o teste, com expect (que espera sozinho):
+   *   await expect(loginPage.errorMessage()).toContainText('locked out');
+   */
+  errorMessage() {
+    return this.page.locator(LOGIN_FORM.errorMessage);
   }
 }
-
 
 
 module.exports = { LoginPage };
