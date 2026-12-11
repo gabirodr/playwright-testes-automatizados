@@ -9,6 +9,9 @@ Os usuários e senhas usados no projeto são os **públicos** do próprio Sauced
 1. Login com usuário válido (`standard_user`) entra na loja
 2. Login com usuário bloqueado (`locked_out_user`) mostra erro
 3. Login com senha inválida mostra erro
+4. A lista de produtos exibe os 6 produtos
+5. Adicionar um produto atualiza o carrinho
+6. Remover um produto esvazia o carrinho
 
 ## Estrutura do projeto
 
@@ -31,8 +34,9 @@ playwright-testes-automatizados/
 |-------|---------|---------|
 | `features/` | `login.feature` | 📖 **Documentação em Gherkin** (BDD) — regras do negócio |
 | `tests/` | `login.spec.js` | 💻 **Código que roda** — o teste real no navegador |
-| `pages/` | `loginPage.js` | 🧠 Comportamento da página (Page Object Model) |
-| `elements/` | `loginForm.js` | 🔍 Seletores de DOM (campos, botões) |
+| `tests/` | `produtos.spec.js` | 💻 Testes da lista de produtos e do carrinho |
+| `pages/` | `loginPage.js`, `productPage.js`, `cartPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
+| `elements/` | `loginForm.js`, `productList.js`, `cart.js` | 🔍 Seletores de DOM (campos, botões) |
 | `constants/` | `index.js` | 🔢 URLs, tempos, usuários, produtos |
 | `logs/` | `logger.js` | 📝 Eventos gravados em arquivo a cada execução |
 
