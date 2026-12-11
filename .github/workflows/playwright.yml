@@ -1,0 +1,53 @@
+# ============================================================
+#  Pipeline de CI: roda os testes Playwright automaticamente.
+#
+#  Quando roda:
+#  - em todo Pull Request
+#  - em todo push na branch main
+#  - na hora que você quiser, pelo botão "Run workflow" (aba Actions)
+#
+#  O GitHub define a variável CI=true nesse ambiente, e o
+#  playwright.config.js usa isso para ligar o retry.
+# ============================================================
+
+name: Testes Playwright
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # Baixa o código do repositório
+      - uses: actions/checkout@v4
+
+      # Instala o Node.js e guarda o cache do npm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # Instala as dependências exatas do package-lock.json
+      - run: npm ci
+
+      # Baixa o navegador e as bibliotecas que o Linux precisa
+      - run: npx playwright install --with-deps chromium
+
+      # Roda os testes e gera o relatório HTML
+      - run: npm test -- --reporter=list,html
+
+      # Guarda o relatório (e os traces) para baixar, mesmo se os testes falharem
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: relatorio-de-testes
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
