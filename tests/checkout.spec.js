@@ -10,29 +10,13 @@
 //  em vez de só olhar a URL.
 //  ============================================================
 
-const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../pages/loginPage');
-const { ProductPage } = require('../pages/productPage');
-const { CartPage } = require('../pages/cartPage');
-const { CheckoutPage } = require('../pages/checkoutPage');
-const { USERS, PRODUCTS, CUSTOMER } = require('../constants/index');
+const { test, expect } = require('../fixtures');
+const { PRODUCTS, CUSTOMER } = require('../constants/index');
 
 test.describe('Checkout no Saucedemo', () => {
-  let cartPage;
-  let checkoutPage;
-
-  // Pré-condição de todos os cenários: estar logada, com 1 produto
-  // no carrinho, na primeira tela do checkout ("Your Information").
-  test.beforeEach(async ({ page }) => {
-    const loginPage = new LoginPage(page);
-    const productPage = new ProductPage(page);
-    cartPage = new CartPage(page);
-    checkoutPage = new CheckoutPage(page);
-
-    await loginPage.open();
-    await loginPage.login(USERS.valid.username, USERS.valid.password);
-    await productPage.waitForProducts();
-
+  // Pré-condição de todos os cenários: estar logada (fixture "productPage"),
+  // com 1 produto no carrinho, na primeira tela do checkout ("Your Information").
+  test.beforeEach(async ({ productPage, cartPage, checkoutPage }) => {
     await productPage.addProductToCart(PRODUCTS['Sauce Labs Backpack']);
     await productPage.openCart();
     await cartPage.checkout();
@@ -43,7 +27,7 @@ test.describe('Checkout no Saucedemo', () => {
   // ============================================================
   // Cenário 1: compra completa, do carrinho até o pedido concluído
   // ============================================================
-  test('compra completa deve concluir o pedido', async () => {
+  test('compra completa deve concluir o pedido', async ({ checkoutPage }) => {
     await checkoutPage.fillCustomerInfo(CUSTOMER);
     await checkoutPage.continue();
 
@@ -60,7 +44,7 @@ test.describe('Checkout no Saucedemo', () => {
   // ============================================================
   // Cenário 2: o resumo mostra o produto e o valor corretos
   // ============================================================
-  test('resumo do pedido deve mostrar o produto e o valor', async () => {
+  test('resumo do pedido deve mostrar o produto e o valor', async ({ checkoutPage }) => {
     await checkoutPage.fillCustomerInfo(CUSTOMER);
     await checkoutPage.continue();
 
@@ -73,7 +57,7 @@ test.describe('Checkout no Saucedemo', () => {
   // ============================================================
   // Cenário 3: sem preencher os dados, o site bloqueia e avisa
   // ============================================================
-  test('enviar sem preencher os dados deve mostrar erro', async () => {
+  test('enviar sem preencher os dados deve mostrar erro', async ({ checkoutPage }) => {
     await checkoutPage.continue();
 
     await expect(checkoutPage.errorMessage()).toContainText('First Name is required');

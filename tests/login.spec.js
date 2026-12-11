@@ -13,8 +13,7 @@
 //  npx playwright test --debug                (abre em modo debug)
 //  ============================================================
 
-const { test, expect } = require("@playwright/test");
-const { LoginPage } = require("../pages/loginPage");
+const { test, expect } = require("../fixtures");
 const { LOGIN_FORM } = require("../elements/loginForm");
 const { USERS } = require("../constants/index");
 const { info } = require("../logs/logger");
@@ -22,20 +21,13 @@ const { info } = require("../logs/logger");
 // Nossos "it"/"describe" do Playwright são chamados de "test" e
 // "test.describe". Cada "test" é um cenário isolado.
 
+// A fixture "loginPage" (fixtures/index.js) entrega a página de login
+// já aberta, e cada teste começa com uma "page" nova e isolada.
 test.describe("Login no Saucedemo", () => {
-  // Instanciamos a página de login antes de cada teste
-  // A cada teste, uma nova "page" é criada (isolated)
-  let loginPage;
-
-  test.beforeEach(async ({ page }) => {
-    loginPage = new LoginPage(page);
-    await loginPage.open();
-  });
-
   // ============================================================
   // Cenário 1: Login com usuário válido deve dar sucesso
   // ============================================================
-  test("login com usuário padrão deve entrar na loja", async ({ page }) => {
+  test("login com usuário padrão deve entrar na loja", async ({ loginPage, page }) => {
     info("Iniciando teste de login com usuário padrão...");
 
     // Dados de login
@@ -54,7 +46,7 @@ test.describe("Login no Saucedemo", () => {
   // ============================================================
   // Cenário 2: Login com usuário "locked_out_user" deve falhar
   // ============================================================
-  test("login com usuário bloqueado deve mostrar erro", async () => {
+  test("login com usuário bloqueado deve mostrar erro", async ({ loginPage }) => {
     info("Iniciando teste - login de usuário bloqueado...");
 
     const dados = USERS.locked;
@@ -73,7 +65,7 @@ test.describe("Login no Saucedemo", () => {
   // ============================================================
   // Cenário 3: Login com senha errada deve falhar
   // ============================================================
-  test("login com senha inválida deve mostrar erro", async () => {
+  test("login com senha inválida deve mostrar erro", async ({ loginPage }) => {
     info("Iniciando teste - login com senha inválida...");
 
     // Usamos o usuário válido, mas senha errada
