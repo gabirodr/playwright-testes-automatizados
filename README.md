@@ -1,7 +1,7 @@
 # Playwright E2E - Loja Saucedemo
 
 Projeto de testes automatizados de ponta a ponta (E2E) usando **Playwright em JavaScript** (sem TypeScript).
-A automação testa o fluxo de login em https://www.saucedemo.com, um site de demonstração feito para treinar automação de testes.
+A automação testa login, produtos, carrinho e checkout em https://www.saucedemo.com, um site de demonstração feito para treinar automação de testes.
 Os usuários e senhas usados no projeto são os **públicos** do próprio Saucedemo.
 
 ## O que os testes cobrem
@@ -12,6 +12,9 @@ Os usuários e senhas usados no projeto são os **públicos** do próprio Sauced
 4. A lista de produtos exibe os 6 produtos
 5. Adicionar um produto atualiza o carrinho
 6. Remover um produto esvazia o carrinho
+7. A compra completa conclui o pedido
+8. O resumo do pedido mostra o produto e o valor
+9. Enviar o checkout sem preencher os dados mostra erro
 
 ## Estrutura do projeto
 
@@ -32,17 +35,18 @@ playwright-testes-automatizados/
 
 | Pasta | Arquivo | O que é |
 |-------|---------|---------|
-| `features/` | `login.feature` | 📖 **Documentação em Gherkin** (BDD) — regras do negócio |
+| `features/` | `login.feature`, `produtos.feature`, `checkout.feature` | 📖 **Documentação em Gherkin** (BDD) — regras do negócio |
 | `tests/` | `login.spec.js` | 💻 **Código que roda** — o teste real no navegador |
 | `tests/` | `produtos.spec.js` | 💻 Testes da lista de produtos e do carrinho |
-| `pages/` | `loginPage.js`, `productPage.js`, `cartPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
-| `elements/` | `loginForm.js`, `productList.js`, `cart.js` | 🔍 Seletores de DOM (campos, botões) |
+| `tests/` | `checkout.spec.js` | 💻 Testes do fluxo de compra (checkout) |
+| `pages/` | `loginPage.js`, `productPage.js`, `cartPage.js`, `checkoutPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
+| `elements/` | `loginForm.js`, `productList.js`, `cart.js`, `checkout.js` | 🔍 Seletores de DOM (campos, botões) |
 | `constants/` | `index.js` | 🔢 URLs, tempos, usuários, produtos |
 | `logs/` | `logger.js` | 📝 Eventos gravados em arquivo a cada execução |
 
 ### Como funciona a separação
 
-- **`features/`**: arquivo `.feature` em formato Gherkin com sintaxe `Given/When/Then`.
+- **`features/`**: arquivos `.feature` em formato Gherkin, escritos em português (`Dado/Quando/Então`).
   Serve como **documentação** da regra de negócio e pode ser lido por pessoas não técnicas.
 - **`tests/`**: arquivos `.js` com o **código real** do Playwright.
   São os testes que o navegador executa automaticamente.
@@ -92,8 +96,10 @@ O segundo comando baixa o navegador que o Playwright usa nos testes.
 # Todos os testes
 npx playwright test
 
-# Somente o teste de login
+# Somente uma área
 npm run test:login
+npm run test:produtos
+npm run test:checkout
 
 # Com relatório HTML
 npx playwright test --reporter=html
@@ -120,14 +126,16 @@ Isso abre o **Playwright Inspector**, uma janela que executa o teste passo a pas
 
 ## Como atualizar o BDD (`features/*.feature`)
 
-O arquivo `.feature` é **apenas documentação**. Ele não é executado pelo
-Playwright. Se quiser manter os cenários atualizados, edite o arquivo
-`features/login.feature` seguindo a sintaxe Gherkin:
+Os arquivos `.feature` são **apenas documentação**. Eles não são executados pelo
+Playwright. Cada um descreve o teste de mesmo nome em `tests/`. Se quiser manter
+os cenários atualizados, edite o arquivo correspondente seguindo a sintaxe Gherkin.
+A primeira linha `# language: pt` faz as palavras-chave serem em português:
 
 ```gherkin
-Feature: Título da funcionalidade
+# language: pt
+Funcionalidade: Título da funcionalidade
 
-  Scenario: Descrição do cenário
+  Cenário: Descrição do cenário
     Dado que [estado inicial]
     Quando [ação]
     Então [resultado esperado]

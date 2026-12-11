@@ -1,28 +1,29 @@
-# Teste de Login - Saucedemo
-# Descrição em formato Gherkin (BDD) com sintaxe Given/When/Then
+# language: pt
+# Documentação do login em formato Gherkin (BDD).
+# Este arquivo NÃO é executado; os testes estão em tests/login.spec.js.
 
-Feature: Login no Saucedemo
+Funcionalidade: Login no Saucedemo
 
-  # Cenário 1: Usuário válido deve entrar na loja com sucesso
-  Scenario: Login com usuário padrão deve entrar na loja
+  Contexto:
     Dado que estou na página de login do Saucedemo
-    Quando eu preencher o usuario com "standard_user"
-     E eu preencher a senha com "secret_sauce"
-     E eu clicar no botao de entrar
-    Então a pagina deve carregar a lista de produtos
 
-  # Cenário 2: Usuário bloqueado deve mostrar mensagem de erro
-  Scenario: Login com usuario bloqueado deve mostrar erro
-    Dado que estou na página de login do Saucedemo
-    Quando eu preencher o usuario com "locked_out_user"
-     E eu preencher a senha com "secret_sauce"
-     E eu clicar no botao de entrar
-    Então devo ver uma mensagem de erro indicando que o usuario esta bloqueado
+  # Usuário válido deve entrar na loja
+  Cenário: Login com usuário padrão deve entrar na loja
+    Quando eu preencher o usuário com "standard_user"
+    E eu preencher a senha com "secret_sauce"
+    E eu clicar no botão de entrar
+    Então a página deve carregar a lista de produtos
 
-  # Cenário 3: Senha inválida deve mostrar mensagem de erro
-  Scenario: Login com senha invalida deve mostrar erro
-    Dado que estou na página de login do Saucedemo
-    Quando eu preencher o usuario com "standard_user"
-     E eu preencher a senha com "senha-errada"
-     E eu clicar no botao de entrar
+  # Usuário bloqueado deve ver uma mensagem de erro
+  Cenário: Login com usuário bloqueado deve mostrar erro
+    Quando eu preencher o usuário com "locked_out_user"
+    E eu preencher a senha com "secret_sauce"
+    E eu clicar no botão de entrar
+    Então devo ver uma mensagem de erro indicando que o usuário está bloqueado
+
+  # Senha errada deve ver uma mensagem de erro
+  Cenário: Login com senha inválida deve mostrar erro
+    Quando eu preencher o usuário com "standard_user"
+    E eu preencher a senha com "senha-errada"
+    E eu clicar no botão de entrar
     Então devo ver uma mensagem de erro indicando que o login falhou
