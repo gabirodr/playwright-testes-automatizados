@@ -4,14 +4,11 @@
 //  Reúne URLs, tempos de espera, credenciais e valores fixos.
 // ============================================================
 
-const BASE_URL = 'https://www.saucedemo.com';
-
-// Tempo máximo que o navegador espera por uma ação
-// (ex.: clicar, digitar, carregar elemento).
+// A URL do site e o tempo padrão de cada ação (clicar, preencher)
+// ficam no playwright.config.js (baseURL e actionTimeout).
+// Aqui só ficam os tempos ESPECIAIS, para esperas mais longas que o padrão.
 const TIMEOUTS = {
-  short: 3000,   // espera curta: exibir alerta, animação rápida
-  normal: 8000,  // espera média: carregar página, lista de produtos
-  long: 12000,   // espera longa: redirecionamento, página pesada
+  long: 12000,   // espera longa: carregar a lista de produtos após o login
 };
 
 // Dados fictícios de login (usuário padrão do Saucedemo)
@@ -33,7 +30,6 @@ const PRODUCTS = {
 };
 
 module.exports = {
-  BASE_URL,
   TIMEOUTS,
   USERS,
   PRODUCTS,

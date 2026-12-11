@@ -49,7 +49,7 @@ class ProductPage {
    * @param {string} productName - O nome do produto a ser adicionado
    */
   async addProductToCart(productName) {
-    await this.page.locator(addToCartButton(productName)).click({ timeout: TIMEOUTS.normal });
+    await this.page.locator(addToCartButton(productName)).click();
   }
 
   /**
@@ -57,7 +57,7 @@ class ProductPage {
    * @param {string} productName - O nome do produto a ser removido
    */
   async removeProductFromCart(productName) {
-    await this.page.locator(removeButton(productName)).click({ timeout: TIMEOUTS.normal });
+    await this.page.locator(removeButton(productName)).click();
   }
 
   /**
@@ -72,7 +72,7 @@ class ProductPage {
    * Abre o carrinho de compras clicando no ícone do carrinho.
    */
   async openCart() {
-    await this.page.locator(PRODUCT_LIST.cartLink).click({ timeout: TIMEOUTS.normal });
+    await this.page.locator(PRODUCT_LIST.cartLink).click();
   }
 }
 

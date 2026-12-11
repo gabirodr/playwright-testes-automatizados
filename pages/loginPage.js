@@ -15,7 +15,6 @@
 //  ============================================================
 
 const { LOGIN_FORM } = require('../elements/loginForm');
-const { TIMEOUTS, BASE_URL } = require('../constants/index');
 
 class LoginPage {
   // O navegador é passado para a classe e ficará disponível
@@ -29,7 +28,8 @@ class LoginPage {
    * Exemplo de uso: await loginPage.open();
    */
   async open() {
-    await this.page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: TIMEOUTS.normal });
+    // '/' é completado com o baseURL do playwright.config.js
+    await this.page.goto('/', { waitUntil: 'domcontentloaded' });
   }
 
   /**
@@ -39,9 +39,9 @@ class LoginPage {
    * @returns {LoginPage} Retorna a própria instância (this) para encadear chamadas
    */
   async login(username, password) {
-    await this.page.fill(LOGIN_FORM.username, username, { timeout: TIMEOUTS.normal });
-    await this.page.fill(LOGIN_FORM.password, password, { timeout: TIMEOUTS.normal });
-    await this.page.click(LOGIN_FORM.submitButton, { timeout: TIMEOUTS.normal });
+    await this.page.fill(LOGIN_FORM.username, username);
+    await this.page.fill(LOGIN_FORM.password, password);
+    await this.page.click(LOGIN_FORM.submitButton);
     return this;
   }
 
