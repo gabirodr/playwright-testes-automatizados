@@ -1,5 +1,7 @@
 # Playwright E2E - Loja Saucedemo
 
+[![Testes Playwright](https://github.com/gabirodr/playwright-testes-automatizados/actions/workflows/playwright.yml/badge.svg)](https://github.com/gabirodr/playwright-testes-automatizados/actions/workflows/playwright.yml)
+
 Projeto de testes automatizados de ponta a ponta (E2E) usando **Playwright em JavaScript** (sem TypeScript).
 A automação testa login, produtos, carrinho e checkout em https://www.saucedemo.com, um site de demonstração feito para treinar automação de testes.
 Os usuários e senhas usados no projeto são os **públicos** do próprio Saucedemo.
@@ -136,6 +138,15 @@ npm run test:debug
 ```
 
 Isso abre o **Playwright Inspector**, uma janela que executa o teste passo a passo.
+
+## Integração contínua (CI)
+
+Os testes rodam sozinhos no **GitHub Actions** a cada Pull Request e a cada push na `main`
+(arquivo `.github/workflows/playwright.yml`). Também dá para rodar na hora, pelo botão
+**Run workflow** da aba Actions. O selo no topo mostra o resultado da última execução.
+
+Se algum teste falhar, o relatório HTML e os traces ficam disponíveis como **artefato**
+da execução, na aba **Actions** do repositório, por 7 dias.
 
 ## Como adicionar um novo teste
 
