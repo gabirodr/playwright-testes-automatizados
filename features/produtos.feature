@@ -26,3 +26,20 @@ Funcionalidade: Produtos e carrinho no Saucedemo
     Dado que adicionei o produto "Sauce Labs Bike Light" ao carrinho
     Quando eu remover o produto "Sauce Labs Bike Light"
     Então o contador do carrinho não deve ser exibido
+
+  # A lista já abre ordenada por nome
+  Cenário: A ordem padrão da lista deve ser por nome, de A a Z
+    Então os produtos devem estar em ordem alfabética
+
+  # Cada opção de ordenação muda a ordem da lista
+  Cenário: Ordenar por nome de Z a A deve inverter a ordem alfabética
+    Quando eu ordenar a lista por "Name (Z to A)"
+    Então os produtos devem estar em ordem alfabética inversa
+
+  Cenário: Ordenar por preço do menor para o maior
+    Quando eu ordenar a lista por "Price (low to high)"
+    Então os preços devem estar em ordem crescente
+
+  Cenário: Ordenar por preço do maior para o menor
+    Quando eu ordenar a lista por "Price (high to low)"
+    Então os preços devem estar em ordem decrescente

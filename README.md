@@ -21,6 +21,10 @@ Os usuários e senhas usados no projeto são os **públicos** do próprio Sauced
 11. Enviar o checkout sem o CEP mostra erro
 12. Cancelar o checkout volta ao carrinho com o produto
 13. Abrir a lista de produtos, o carrinho ou o checkout sem login volta para a tela de login com erro (3 testes, um por página)
+14. A ordem padrão da lista é por nome, de A a Z
+15. Ordenar por nome de Z a A inverte a ordem alfabética
+16. Ordenar por preço, do menor para o maior
+17. Ordenar por preço, do maior para o menor
 
 ## Estrutura do projeto
 

@@ -37,6 +37,29 @@ class ProductPage {
   }
 
   /**
+   * Devolve os nomes dos produtos, na ordem em que aparecem na tela.
+   *   await expect(productPage.itemNames()).toHaveText([...]);
+   */
+  itemNames() {
+    return this.page.locator(PRODUCT_LIST.itemName);
+  }
+
+  /**
+   * Devolve os preços dos produtos (ex.: "$29.99"), na ordem em que aparecem.
+   */
+  itemPrices() {
+    return this.page.locator(PRODUCT_LIST.itemPrice);
+  }
+
+  /**
+   * Escolhe a ordenação da lista.
+   * @param {string} option - Um valor de SORT_OPTIONS (ex.: SORT_OPTIONS.priceAsc)
+   */
+  async sortBy(option) {
+    await this.page.locator(PRODUCT_LIST.sortSelect).selectOption(option);
+  }
+
+  /**
    * Devolve o item de um produto específico, procurando pelo nome.
    * @param {string} productName - Nome exato (ex.: "Sauce Labs Backpack")
    */
