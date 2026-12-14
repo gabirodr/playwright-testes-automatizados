@@ -32,3 +32,23 @@ Funcionalidade: Checkout no Saucedemo
     Quando eu clicar em "Continue" sem preencher os dados
     Então devo ver a mensagem de erro "First Name is required"
     E devo continuar na tela "Checkout: Your Information"
+
+  # Sem o sobrenome, o site pede o campo que falta
+  Cenário: Enviar sem o sobrenome deve mostrar erro
+    Quando eu preencher somente o nome
+    E eu clicar em "Continue"
+    Então devo ver a mensagem de erro "Last Name is required"
+    E devo continuar na tela "Checkout: Your Information"
+
+  # Sem o CEP, o site pede o campo que falta
+  Cenário: Enviar sem o CEP deve mostrar erro
+    Quando eu preencher nome e sobrenome
+    E eu clicar em "Continue"
+    Então devo ver a mensagem de erro "Postal Code is required"
+    E devo continuar na tela "Checkout: Your Information"
+
+  # Cancelar volta para o carrinho sem perder o produto
+  Cenário: Cancelar o checkout deve voltar ao carrinho com o produto
+    Quando eu clicar em "Cancel"
+    Então devo ver 1 item no carrinho
+    E devo ver o produto "Sauce Labs Backpack" no carrinho

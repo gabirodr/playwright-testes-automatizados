@@ -18,17 +18,29 @@ class CheckoutPage {
 
   /**
    * Preenche os dados do cliente (etapa 1).
-   * @param {{firstName: string, lastName: string, postalCode: string}} customer
+   * Preenche só os campos informados, o que permite testar formulário incompleto.
+   * @param {{firstName?: string, lastName?: string, postalCode?: string}} customer
    */
   async fillCustomerInfo({ firstName, lastName, postalCode }) {
-    await this.page.locator(CHECKOUT.firstName).fill(firstName);
-    await this.page.locator(CHECKOUT.lastName).fill(lastName);
-    await this.page.locator(CHECKOUT.postalCode).fill(postalCode);
+    if (firstName !== undefined) {
+      await this.page.locator(CHECKOUT.firstName).fill(firstName);
+    }
+    if (lastName !== undefined) {
+      await this.page.locator(CHECKOUT.lastName).fill(lastName);
+    }
+    if (postalCode !== undefined) {
+      await this.page.locator(CHECKOUT.postalCode).fill(postalCode);
+    }
   }
 
   /** Clica em "Continue" (vai da etapa 1 para o resumo). */
   async continue() {
     await this.page.locator(CHECKOUT.continueButton).click();
+  }
+
+  /** Clica em "Cancel" (volta da etapa 1 para o carrinho). */
+  async cancel() {
+    await this.page.locator(CHECKOUT.cancelButton).click();
   }
 
   /** Clica em "Finish" (conclui o pedido no resumo). */
