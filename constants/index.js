@@ -25,8 +25,8 @@ const USERS = {
 
 // Nomes dos produtos usados nos testes (iguais aos exibidos no site)
 const PRODUCTS = {
-  'Sauce Labs Backpack': 'Sauce Labs Backpack',
-  'Sauce Labs Bike Light': 'Sauce Labs Bike Light',
+  backpack: 'Sauce Labs Backpack',
+  bikeLight: 'Sauce Labs Bike Light',
 };
 
 // Dados fictícios do cliente para preencher o checkout

@@ -26,14 +26,14 @@ test.describe('Produtos e carrinho no Saucedemo', () => {
   // ============================================================
   test('lista de produtos deve exibir 6 produtos', async ({ productPage }) => {
     await expect(productPage.items()).toHaveCount(6);
-    await expect(productPage.product(PRODUCTS['Sauce Labs Backpack'])).toBeVisible();
+    await expect(productPage.product(PRODUCTS.backpack)).toBeVisible();
   });
 
   // ============================================================
   // Cenário 2: adicionar um produto atualiza o carrinho
   // ============================================================
   test('adicionar produto deve atualizar o carrinho', async ({ productPage, cartPage, page }) => {
-    const nome = PRODUCTS['Sauce Labs Backpack'];
+    const nome = PRODUCTS.backpack;
 
     await productPage.addProductToCart(nome);
 
@@ -52,7 +52,7 @@ test.describe('Produtos e carrinho no Saucedemo', () => {
   // Cenário 3: remover um produto esvazia o carrinho
   // ============================================================
   test('remover produto deve esvaziar o carrinho', async ({ productPage }) => {
-    const nome = PRODUCTS['Sauce Labs Bike Light'];
+    const nome = PRODUCTS.bikeLight;
 
     await productPage.addProductToCart(nome);
     await expect(productPage.cartBadge()).toHaveText('1');

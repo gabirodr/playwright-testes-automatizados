@@ -26,7 +26,6 @@ playwright-testes-automatizados/
 ├── elements/              # Seletores de DOM (botões, campos, etc.)
 ├── features/              # Especificação em Gherkin (BDD, documentação)
 ├── fixtures/              # Preparações prontas que os testes recebem (ex.: já logada)
-├── logs/                  # Logger e arquivos de log gerados em cada execução
 ├── pages/                 # Page Object Model (comportamento da página)
 ├── tests/                 # Arquivos de teste reais (specs)
 ├── playwright.config.js   # Configuração do Playwright
@@ -46,7 +45,6 @@ playwright-testes-automatizados/
 | `pages/` | `loginPage.js`, `productPage.js`, `cartPage.js`, `checkoutPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
 | `elements/` | `loginForm.js`, `productList.js`, `cart.js`, `checkout.js` | 🔍 Seletores de DOM (campos, botões) |
 | `constants/` | `index.js` | 🔢 Usuários, produtos, dados do cliente |
-| `logs/` | `logger.js` | 📝 Eventos gravados em arquivo a cada execução |
 
 ### Como funciona a separação
 
@@ -75,10 +73,9 @@ playwright-testes-automatizados/
    aparecer (por exemplo, `expect(page).toHaveURL(...)` e `waitFor`), em vez de olhar a tela uma vez só.
 5. **BDD em português** - os arquivos `.feature` documentam o que o
    teste faz, sem depender do código.
-6. **Log de eventos** - `logs/logger.js` grava os eventos de cada execução em um arquivo.
-7. **Fixtures para a preparação** - o que todo teste precisa antes de começar
+6. **Fixtures para a preparação** - o que todo teste precisa antes de começar
    (como estar logada) fica em `fixtures/`, e o teste só pede o que usa.
-8. **Evidências de falha** - quando um teste falha, o Playwright guarda uma captura
+7. **Evidências de falha** - quando um teste falha, o Playwright guarda uma captura
    de tela e o trace (passo a passo) em `test-results/`. Para abrir um trace:
    `npx playwright show-trace test-results/<pasta-do-teste>/trace.zip`.
 
