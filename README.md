@@ -17,6 +17,9 @@ Os usuários e senhas usados no projeto são os **públicos** do próprio Sauced
 7. A compra completa conclui o pedido
 8. O resumo do pedido mostra o produto e o valor
 9. Enviar o checkout sem preencher os dados mostra erro
+10. Enviar o checkout sem o sobrenome mostra erro
+11. Enviar o checkout sem o CEP mostra erro
+12. Cancelar o checkout volta ao carrinho com o produto
 
 ## Estrutura do projeto
 

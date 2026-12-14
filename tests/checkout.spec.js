@@ -65,4 +65,39 @@ test.describe('Checkout no Saucedemo', () => {
     // E continua na primeira tela, sem avançar
     await expect(checkoutPage.title()).toHaveText('Checkout: Your Information');
   });
+
+  // ============================================================
+  // Cenário 4: só o nome preenchido, o site pede o sobrenome
+  // ============================================================
+  test('enviar sem o sobrenome deve mostrar erro', async ({ checkoutPage }) => {
+    await checkoutPage.fillCustomerInfo({ firstName: CUSTOMER.firstName });
+    await checkoutPage.continue();
+
+    await expect(checkoutPage.errorMessage()).toContainText('Last Name is required');
+    await expect(checkoutPage.title()).toHaveText('Checkout: Your Information');
+  });
+
+  // ============================================================
+  // Cenário 5: nome e sobrenome preenchidos, o site pede o CEP
+  // ============================================================
+  test('enviar sem o CEP deve mostrar erro', async ({ checkoutPage }) => {
+    await checkoutPage.fillCustomerInfo({
+      firstName: CUSTOMER.firstName,
+      lastName: CUSTOMER.lastName,
+    });
+    await checkoutPage.continue();
+
+    await expect(checkoutPage.errorMessage()).toContainText('Postal Code is required');
+    await expect(checkoutPage.title()).toHaveText('Checkout: Your Information');
+  });
+
+  // ============================================================
+  // Cenário 6: Cancel volta para o carrinho, com o produto ainda lá
+  // ============================================================
+  test('cancelar o checkout deve voltar ao carrinho com o produto', async ({ checkoutPage, cartPage }) => {
+    await checkoutPage.cancel();
+
+    await expect(cartPage.items()).toHaveCount(1);
+    await expect(cartPage.product(PRODUCTS.backpack)).toBeVisible();
+  });
 });

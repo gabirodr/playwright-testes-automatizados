@@ -18,6 +18,7 @@ const CHECKOUT = {
   lastName: '[data-test="lastName"]',
   postalCode: '[data-test="postalCode"]',
   continueButton: '[data-test="continue"]',
+  cancelButton: '[data-test="cancel"]',
   errorMessage: '[data-test="error"]',
 
   // --- Etapa 2: resumo do pedido ---
