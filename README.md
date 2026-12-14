@@ -20,6 +20,7 @@ Os usuários e senhas usados no projeto são os **públicos** do próprio Sauced
 10. Enviar o checkout sem o sobrenome mostra erro
 11. Enviar o checkout sem o CEP mostra erro
 12. Cancelar o checkout volta ao carrinho com o produto
+13. Abrir a lista de produtos, o carrinho ou o checkout sem login volta para a tela de login com erro (3 testes, um por página)
 
 ## Estrutura do projeto
 
@@ -40,10 +41,11 @@ playwright-testes-automatizados/
 
 | Pasta | Arquivo | O que é |
 |-------|---------|---------|
-| `features/` | `login.feature`, `produtos.feature`, `checkout.feature` | 📖 **Documentação em Gherkin** (BDD) — regras do negócio |
+| `features/` | `login.feature`, `produtos.feature`, `checkout.feature`, `acesso.feature` | 📖 **Documentação em Gherkin** (BDD) — regras do negócio |
 | `tests/` | `login.spec.js` | 💻 **Código que roda** — o teste real no navegador |
 | `tests/` | `produtos.spec.js` | 💻 Testes da lista de produtos e do carrinho |
 | `tests/` | `checkout.spec.js` | 💻 Testes do fluxo de compra (checkout) |
+| `tests/` | `acesso.spec.js` | 💻 Testes de controle de acesso (páginas internas sem login) |
 | `fixtures/` | `index.js` | 🧩 Preparações reutilizáveis (login pronto, páginas prontas) |
 | `pages/` | `loginPage.js`, `productPage.js`, `cartPage.js`, `checkoutPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
 | `elements/` | `loginForm.js`, `productList.js`, `cart.js`, `checkout.js` | 🔍 Seletores de DOM (campos, botões) |
