@@ -39,9 +39,9 @@ class LoginPage {
    * @returns {LoginPage} Retorna a própria instância (this) para encadear chamadas
    */
   async login(username, password) {
-    await this.page.fill(LOGIN_FORM.username, username);
-    await this.page.fill(LOGIN_FORM.password, password);
-    await this.page.click(LOGIN_FORM.submitButton);
+    await this.page.locator(LOGIN_FORM.username).fill(username);
+    await this.page.locator(LOGIN_FORM.password).fill(password);
+    await this.page.locator(LOGIN_FORM.submitButton).click();
     return this;
   }
 

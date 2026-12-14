@@ -17,7 +17,7 @@ test.describe('Checkout no Saucedemo', () => {
   // Pré-condição de todos os cenários: estar logada (fixture "productPage"),
   // com 1 produto no carrinho, na primeira tela do checkout ("Your Information").
   test.beforeEach(async ({ productPage, cartPage, checkoutPage }) => {
-    await productPage.addProductToCart(PRODUCTS['Sauce Labs Backpack']);
+    await productPage.addProductToCart(PRODUCTS.backpack);
     await productPage.openCart();
     await cartPage.checkout();
 
@@ -50,7 +50,7 @@ test.describe('Checkout no Saucedemo', () => {
 
     await expect(checkoutPage.title()).toHaveText('Checkout: Overview');
     await expect(checkoutPage.items()).toHaveCount(1);
-    await expect(checkoutPage.items()).toContainText(PRODUCTS['Sauce Labs Backpack']);
+    await expect(checkoutPage.items()).toContainText(PRODUCTS.backpack);
     await expect(checkoutPage.subtotal()).toContainText('$29.99');
   });
 
