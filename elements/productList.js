@@ -16,12 +16,26 @@ const PRODUCT_LIST = {
   // Nome do produto dentro de um item
   itemName: '[data-test="inventory-item-name"]',
 
+  // Preço do produto dentro de um item (ex.: "$29.99")
+  itemPrice: '[data-test="inventory-item-price"]',
+
+  // Caixa de seleção que muda a ordem da lista
+  sortSelect: '[data-test="product-sort-container"]',
+
   // Quantidade de itens no carrinho (a bolinha em cima do ícone).
   // Só existe na tela quando há pelo menos 1 item no carrinho.
   cartBadge: '[data-test="shopping-cart-badge"]',
 
   // Link do carrinho
   cartLink: '[data-test="shopping-cart-link"]',
+};
+
+// Valores aceitos pela caixa de ordenação (o texto na tela fica em inglês).
+const SORT_OPTIONS = {
+  nameAsc: 'az',     // Name (A to Z), a ordem padrão
+  nameDesc: 'za',    // Name (Z to A)
+  priceAsc: 'lohi',  // Price (low to high)
+  priceDesc: 'hilo', // Price (high to low)
 };
 
 // O botão "Add to cart" tem o nome do produto dentro do data-test:
@@ -42,4 +56,4 @@ function toSlug(productName) {
   return productName.toLowerCase().replace(/ /g, '-');
 }
 
-module.exports = { PRODUCT_LIST, addToCartButton, removeButton };
+module.exports = { PRODUCT_LIST, SORT_OPTIONS, addToCartButton, removeButton };
