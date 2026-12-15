@@ -1,6 +1,6 @@
 # language: pt
 # Documentação da lista de produtos e do carrinho em formato Gherkin (BDD).
-# Este arquivo NÃO é executado; os testes estão em tests/produtos.spec.js.
+# Este arquivo NÃO é executado; os testes estão em tests/ui/produtos.spec.js.
 
 Funcionalidade: Produtos e carrinho no Saucedemo
 

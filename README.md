@@ -35,7 +35,8 @@ playwright-testes-automatizados/
 ├── features/              # Especificação em Gherkin (BDD, documentação)
 ├── fixtures/              # Preparações prontas que os testes recebem (ex.: já logada)
 ├── pages/                 # Page Object Model (comportamento da página)
-├── tests/                 # Arquivos de teste reais (specs)
+├── tests/
+│   └── ui/                # Testes de interface (specs)
 ├── playwright.config.js   # Configuração do Playwright
 ├── package.json           # Dependências e scripts
 └── README.md              # Este arquivo
@@ -46,10 +47,10 @@ playwright-testes-automatizados/
 | Pasta | Arquivo | O que é |
 |-------|---------|---------|
 | `features/` | `login.feature`, `produtos.feature`, `checkout.feature`, `acesso.feature` | 📖 **Documentação em Gherkin** (BDD) — regras do negócio |
-| `tests/` | `login.spec.js` | 💻 **Código que roda** — o teste real no navegador |
-| `tests/` | `produtos.spec.js` | 💻 Testes da lista de produtos e do carrinho |
-| `tests/` | `checkout.spec.js` | 💻 Testes do fluxo de compra (checkout) |
-| `tests/` | `acesso.spec.js` | 💻 Testes de controle de acesso (páginas internas sem login) |
+| `tests/ui/` | `login.spec.js` | 💻 **Código que roda** — o teste real no navegador |
+| `tests/ui/` | `produtos.spec.js` | 💻 Testes da lista de produtos e do carrinho |
+| `tests/ui/` | `checkout.spec.js` | 💻 Testes do fluxo de compra (checkout) |
+| `tests/ui/` | `acesso.spec.js` | 💻 Testes de controle de acesso (páginas internas sem login) |
 | `fixtures/` | `index.js` | 🧩 Preparações reutilizáveis (login pronto, páginas prontas) |
 | `pages/` | `loginPage.js`, `productPage.js`, `cartPage.js`, `checkoutPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
 | `elements/` | `loginForm.js`, `productList.js`, `cart.js`, `checkout.js` | 🔍 Seletores de DOM (campos, botões) |
@@ -59,7 +60,7 @@ playwright-testes-automatizados/
 
 - **`features/`**: arquivos `.feature` em formato Gherkin, escritos em português (`Dado/Quando/Então`).
   Serve como **documentação** da regra de negócio e pode ser lido por pessoas não técnicas.
-- **`tests/`**: arquivos `.js` com o **código real** do Playwright.
+- **`tests/ui/`**: arquivos `.js` com o **código real** do Playwright para a interface.
   São os testes que o navegador executa automaticamente.
 - **`pages/`**: classes que encapsulam o comportamento de cada página.
   Evitam duplicação de código e facilitam a manutenção.
@@ -156,8 +157,8 @@ da execução, na aba **Actions** do repositório, por 7 dias.
 
 ## Como adicionar um novo teste
 
-1. Crie um novo arquivo `tests/novo-teste.spec.js`
-2. Importe `test` e `expect` de `../fixtures` e peça as fixtures que você precisa
+1. Crie um novo arquivo `tests/ui/novo-teste.spec.js`
+2. Importe `test` e `expect` de `../../fixtures` e peça as fixtures que você precisa
    (por exemplo, `async ({ productPage }) => { ... }`)
 3. Siga o padrão `test.describe` → `test(...)`
 4. Execute com `npx playwright test`
@@ -165,7 +166,7 @@ da execução, na aba **Actions** do repositório, por 7 dias.
 ## Como atualizar o BDD (`features/*.feature`)
 
 Os arquivos `.feature` são **apenas documentação**. Eles não são executados pelo
-Playwright. Cada um descreve o teste de mesmo nome em `tests/`. Se quiser manter
+Playwright. Cada um descreve o teste de mesmo nome em `tests/ui/`. Se quiser manter
 os cenários atualizados, edite o arquivo correspondente seguindo a sintaxe Gherkin.
 A primeira linha `# language: pt` faz as palavras-chave serem em português:
 

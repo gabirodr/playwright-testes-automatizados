@@ -1,6 +1,6 @@
 # language: pt
 # Documentação do checkout (fluxo de compra) em formato Gherkin (BDD).
-# Este arquivo NÃO é executado; os testes estão em tests/checkout.spec.js.
+# Este arquivo NÃO é executado; os testes estão em tests/ui/checkout.spec.js.
 
 Funcionalidade: Checkout no Saucedemo
 
