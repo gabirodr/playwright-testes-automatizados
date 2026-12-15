@@ -1,6 +1,6 @@
 # language: pt
 # Documentação do controle de acesso em formato Gherkin (BDD).
-# Este arquivo NÃO é executado; os testes estão em tests/acesso.spec.js.
+# Este arquivo NÃO é executado; os testes estão em tests/ui/acesso.spec.js.
 
 Funcionalidade: Acesso sem login no Saucedemo
 

@@ -1,5 +1,5 @@
 // ============================================================
-//  tests/login.spec.js
+//  tests/ui/login.spec.js
 //  Teste E2E de login no Saucedemo.
 //
 //  Cenários:
@@ -8,14 +8,14 @@
 //  3. Login com senha errada (deve mostrar erro)
 //
 //  Como rodar:
-//  npx playwright test tests/login.spec.js
+//  npx playwright test tests/ui/login.spec.js
 //  npx playwright test --reporter=html        (gera relatório HTML)
 //  npx playwright test --debug                (abre em modo debug)
 //  ============================================================
 
-const { test, expect } = require("../fixtures");
-const { LOGIN_FORM } = require("../elements/loginForm");
-const { USERS } = require("../constants/index");
+const { test, expect } = require("../../fixtures");
+const { LOGIN_FORM } = require("../../elements/loginForm");
+const { USERS } = require("../../constants/index");
 
 // Nossos "it"/"describe" do Playwright são chamados de "test" e
 // "test.describe". Cada "test" é um cenário isolado.

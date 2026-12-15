@@ -1,5 +1,5 @@
 // ============================================================
-//  tests/acesso.spec.js
+//  tests/ui/acesso.spec.js
 //  Controle de acesso: páginas internas não abrem sem login.
 //
 //  Cenários (um para cada página protegida):
@@ -7,13 +7,13 @@
 //    voltar para a tela de login com uma mensagem de erro
 //
 //  Como rodar:
-//  npx playwright test tests/acesso.spec.js
+//  npx playwright test tests/ui/acesso.spec.js
 //
 //  Os testes são gerados por um "for" a partir da lista de páginas.
 //  Para proteger mais uma página, basta incluir o caminho na lista.
 //  ============================================================
 
-const { test, expect } = require('../fixtures');
+const { test, expect } = require('../../fixtures');
 
 const PAGINAS_PROTEGIDAS = [
   '/inventory.html',
