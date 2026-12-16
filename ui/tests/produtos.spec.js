@@ -1,5 +1,5 @@
 // ============================================================
-//  tests/ui/produtos.spec.js
+//  ui/tests/produtos.spec.js
 //  Testes da lista de produtos e do carrinho no Saucedemo.
 //
 //  Cenários:
@@ -12,16 +12,16 @@
 //  7. Ordenar por preço, do maior para o menor
 //
 //  Como rodar:
-//  npx playwright test tests/ui/produtos.spec.js
+//  npx playwright test ui/tests/produtos.spec.js
 //
 //  As verificações usam "await expect(locator)...", que tenta de
 //  novo até o timeout, como alguém olhando a tela até o elemento
 //  aparecer.
 //  ============================================================
 
-const { test, expect } = require('../../fixtures');
-const { PRODUCTS } = require('../../constants/index');
-const { SORT_OPTIONS } = require('../../elements/productList');
+const { test, expect } = require('../fixtures');
+const { PRODUCTS } = require('../constants/index');
+const { SORT_OPTIONS } = require('../elements/productList');
 
 // Converte o texto de um preço em número: "$29.99" vira 29.99
 const paraNumero = (preco) => Number(preco.replace('$', ''));
