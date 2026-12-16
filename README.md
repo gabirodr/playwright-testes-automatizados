@@ -6,7 +6,7 @@ Projeto de testes automatizados usando **Playwright em JavaScript** (sem TypeScr
 
 - **Interface (E2E):** login, produtos, carrinho, checkout e controle de acesso em https://www.saucedemo.com,
   um site de demonstração feito para treinar automação de testes.
-- **API:** usuários e login em https://serverest.dev, uma API pública feita para treinar testes de API.
+- **API:** usuários, login e produtos em https://serverest.dev, uma API pública feita para treinar testes de API.
 
 Os usuários e senhas da interface são os **públicos** do próprio Saucedemo. Nos testes de API,
 cada teste cria os seus próprios dados (com e-mail único) e apaga tudo no final.
@@ -47,6 +47,14 @@ cada teste cria os seus próprios dados (com e-mail único) e apaga tudo no fina
 - Login sem e-mail ou sem senha retorna 400 com a mensagem do campo
 - Login com e-mail inválido retorna 400
 - Login sem enviar dados retorna 400 listando os dois campos
+- Cadastrar um produto como administrador retorna 201 e o id
+- Cadastrar um produto com nome repetido retorna 400
+- Cadastrar um produto sem token ou com token inválido retorna 401
+- Cadastrar um produto como usuário comum retorna 403 (rota exclusiva para administradores)
+- Cadastrar um produto sem um campo obrigatório (nome, preço, descrição ou quantidade) retorna 400 com a mensagem do campo
+- Cadastrar um produto com preço negativo ou em texto retorna 400
+- Buscar um produto pelo id retorna os dados cadastrados; buscar um que não existe retorna 400
+- Apagar um produto sem token retorna 401, como usuário comum retorna 403 e como administrador o remove de verdade
 
 ## Estrutura do projeto
 
@@ -60,10 +68,10 @@ playwright-testes-automatizados/
 │   ├── pages/             # Page Object Model (comportamento da página)
 │   └── tests/             # Arquivos de teste reais (specs)
 ├── api/                   # Tudo dos testes de API (sem navegador)
-│   ├── clients/           # Como chamar cada endpoint (usuariosApi, loginApi)
-│   ├── data/              # Geração de dados únicos (usuário com e-mail novo)
+│   ├── clients/           # Como chamar cada endpoint (usuariosApi, loginApi, produtosApi)
+│   ├── data/              # Geração de dados únicos (usuário com e-mail novo, produto com nome novo)
 │   ├── features/          # Especificação em Gherkin (BDD, documentação)
-│   ├── fixtures/          # Preparações prontas (cliente da API, usuário criado, limpeza)
+│   ├── fixtures/          # Preparações prontas (clientes, tokens, usuário e produto criados, limpeza)
 │   └── tests/             # Arquivos de teste reais (specs)
 ├── playwright.config.js   # Configuração do Playwright (projects ui e api)
 ├── package.json           # Dependências e scripts
@@ -86,9 +94,10 @@ playwright-testes-automatizados/
 | `api/features/` | `usuarios.feature`, `login.feature` | 📖 Documentação em Gherkin da API |
 | `api/tests/` | `usuarios.spec.js` | 💻 Testes da API de usuários (cadastro, busca, exclusão) |
 | `api/tests/` | `login.spec.js` | 💻 Testes da API de login (token, senha errada, campos obrigatórios) |
-| `api/clients/` | `usuariosApi.js`, `loginApi.js` | 🌐 Como chamar os endpoints (sem asserts) |
-| `api/data/` | `usuario.js` | 🔢 Gera um usuário novo, com e-mail que nunca se repete |
-| `api/fixtures/` | `index.js` | 🧩 Cliente pronto e usuário criado; apaga o que foi cadastrado no fim |
+| `api/tests/` | `produtos.spec.js` | 💻 Testes da API de produtos (permissões, validações, busca, exclusão) |
+| `api/clients/` | `usuariosApi.js`, `loginApi.js`, `produtosApi.js` | 🌐 Como chamar os endpoints (sem asserts) |
+| `api/data/` | `usuario.js`, `produto.js` | 🔢 Gera usuário e produto novos, com e-mail e nome que nunca se repetem |
+| `api/fixtures/` | `index.js` | 🧩 Clientes, tokens (administrador e comum), usuário e produto criados; apaga o que foi cadastrado no fim |
 
 ### Como funciona a separação
 
@@ -106,8 +115,9 @@ playwright-testes-automatizados/
   mas para a API, e não conferem nada: quem confere a resposta é o teste.
 - **`api/data/`**: gera os dados de cada teste. A API é compartilhada e não aceita e-mail repetido,
   então cada usuário sai com um e-mail novo.
-- **`api/fixtures/`**: entrega o cliente da API e um usuário já cadastrado. Tudo que o teste cadastrar é
-  apagado no fim, **mesmo se o teste falhar**.
+- **`api/fixtures/`**: entrega os clientes da API, tokens prontos (administrador e usuário comum) e um usuário
+  ou produto já cadastrado. Tudo que o teste cadastrar é apagado no fim, **mesmo se o teste falhar**.
+  Os produtos são apagados antes dos usuários, porque o token de um administrador apagado deixa de valer.
 - **`playwright.config.js`**: configuração do Playwright, dividida em dois **projects**:
   `ui` (navegador, Saucedemo) e `api` (sem navegador, ServeRest), cada um com a sua pasta e o seu `baseURL`.
 
@@ -216,8 +226,8 @@ da execução, na aba **Actions** do repositório, por 7 dias.
 **API:**
 
 1. Crie o arquivo em `api/tests/` e importe `test` e `expect` de `../fixtures`
-2. Peça as fixtures que precisar: `usuariosApi`, `loginApi` e `usuarioCriado` (usuário já cadastrado)
-3. Gere os dados com `novoUsuario()`, para o e-mail nunca repetir
+2. Peça as fixtures que precisar: os clientes (`usuariosApi`, `loginApi`, `produtosApi`), os tokens (`tokenAdmin`, `tokenComum`) e os dados prontos (`usuarioCriado`, `produtoCriado`)
+3. Gere os dados com `novoUsuario()` ou `novoProduto()`, para o e-mail e o nome nunca repetirem
 4. Execute com `npm run test:api`
 
 ## Como atualizar o BDD (`ui/features/*.feature` e `api/features/*.feature`)
