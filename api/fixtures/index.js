@@ -6,6 +6,7 @@
 //  - usuariosApi:   cliente de usuários. Ao fim do teste, apaga todos
 //                   os usuários que foram cadastrados por ele
 //  - usuarioCriado: um usuário novo, já cadastrado, com o _id
+//  - loginApi:      cliente de login
 //
 //  Tudo que vem DEPOIS do "use" roda quando o teste termina,
 //  mesmo se ele falhar. É onde a limpeza acontece.
@@ -13,6 +14,7 @@
 
 const base = require('@playwright/test');
 const { UsuariosApi } = require('../clients/usuariosApi');
+const { LoginApi } = require('../clients/loginApi');
 const { novoUsuario } = require('../data/usuario');
 
 const test = base.test.extend({
@@ -35,6 +37,10 @@ const test = base.test.extend({
 
     const { _id } = await resposta.json();
     await use({ ...usuario, _id });
+  },
+
+  loginApi: async ({ request }, use) => {
+    await use(new LoginApi(request));
   },
 });
 

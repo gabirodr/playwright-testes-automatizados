@@ -6,7 +6,7 @@ Projeto de testes automatizados usando **Playwright em JavaScript** (sem TypeScr
 
 - **Interface (E2E):** login, produtos, carrinho, checkout e controle de acesso em https://www.saucedemo.com,
   um site de demonstração feito para treinar automação de testes.
-- **API:** usuários em https://serverest.dev, uma API pública feita para treinar testes de API.
+- **API:** usuários e login em https://serverest.dev, uma API pública feita para treinar testes de API.
 
 Os usuários e senhas da interface são os **públicos** do próprio Saucedemo. Nos testes de API,
 cada teste cria os seus próprios dados (com e-mail único) e apaga tudo no final.
@@ -42,6 +42,11 @@ cada teste cria os seus próprios dados (com e-mail único) e apaga tudo no fina
 - Buscar um usuário pelo id retorna os dados cadastrados
 - Buscar um usuário que não existe retorna 400
 - Apagar um usuário o remove de verdade
+- Login válido retorna 200 e o token (formato Bearer)
+- Login com senha errada ou com e-mail inexistente retorna 401, com a mesma mensagem (a API não revela se o e-mail existe)
+- Login sem e-mail ou sem senha retorna 400 com a mensagem do campo
+- Login com e-mail inválido retorna 400
+- Login sem enviar dados retorna 400 listando os dois campos
 
 ## Estrutura do projeto
 
@@ -55,7 +60,7 @@ playwright-testes-automatizados/
 │   ├── pages/             # Page Object Model (comportamento da página)
 │   └── tests/             # Arquivos de teste reais (specs)
 ├── api/                   # Tudo dos testes de API (sem navegador)
-│   ├── clients/           # Como chamar cada endpoint (usuariosApi)
+│   ├── clients/           # Como chamar cada endpoint (usuariosApi, loginApi)
 │   ├── data/              # Geração de dados únicos (usuário com e-mail novo)
 │   ├── features/          # Especificação em Gherkin (BDD, documentação)
 │   ├── fixtures/          # Preparações prontas (cliente da API, usuário criado, limpeza)
@@ -78,9 +83,10 @@ playwright-testes-automatizados/
 | `ui/pages/` | `loginPage.js`, `productPage.js`, `cartPage.js`, `checkoutPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
 | `ui/elements/` | `loginForm.js`, `productList.js`, `cart.js`, `checkout.js` | 🔍 Seletores de DOM (campos, botões) |
 | `ui/constants/` | `index.js` | 🔢 Usuários, produtos, dados do cliente |
-| `api/features/` | `usuarios.feature` | 📖 Documentação em Gherkin da API de usuários |
+| `api/features/` | `usuarios.feature`, `login.feature` | 📖 Documentação em Gherkin da API |
 | `api/tests/` | `usuarios.spec.js` | 💻 Testes da API de usuários (cadastro, busca, exclusão) |
-| `api/clients/` | `usuariosApi.js` | 🌐 Como chamar os endpoints de usuários (sem asserts) |
+| `api/tests/` | `login.spec.js` | 💻 Testes da API de login (token, senha errada, campos obrigatórios) |
+| `api/clients/` | `usuariosApi.js`, `loginApi.js` | 🌐 Como chamar os endpoints (sem asserts) |
 | `api/data/` | `usuario.js` | 🔢 Gera um usuário novo, com e-mail que nunca se repete |
 | `api/fixtures/` | `index.js` | 🧩 Cliente pronto e usuário criado; apaga o que foi cadastrado no fim |
 
@@ -210,7 +216,7 @@ da execução, na aba **Actions** do repositório, por 7 dias.
 **API:**
 
 1. Crie o arquivo em `api/tests/` e importe `test` e `expect` de `../fixtures`
-2. Peça a fixture `usuariosApi` (e `usuarioCriado`, se precisar de um usuário já cadastrado)
+2. Peça as fixtures que precisar: `usuariosApi`, `loginApi` e `usuarioCriado` (usuário já cadastrado)
 3. Gere os dados com `novoUsuario()`, para o e-mail nunca repetir
 4. Execute com `npm run test:api`
 
