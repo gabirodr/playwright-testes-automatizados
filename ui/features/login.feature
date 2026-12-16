@@ -1,6 +1,6 @@
 # language: pt
 # Documentação do login em formato Gherkin (BDD).
-# Este arquivo NÃO é executado; os testes estão em tests/ui/login.spec.js.
+# Este arquivo NÃO é executado; os testes estão em ui/tests/login.spec.js.
 
 Funcionalidade: Login no Saucedemo
 

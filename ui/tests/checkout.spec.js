@@ -1,17 +1,17 @@
 // ============================================================
-//  tests/ui/checkout.spec.js
+//  ui/tests/checkout.spec.js
 //  Testes do fluxo de compra (checkout) no Saucedemo.
 //
 //  Como rodar:
-//  npx playwright test tests/ui/checkout.spec.js
+//  npx playwright test ui/tests/checkout.spec.js
 //
 //  Atenção: o site muda a URL ANTES de desenhar a tela nova.
 //  Por isso, aqui conferimos o TÍTULO da tela (que espera sozinho)
 //  em vez de só olhar a URL.
 //  ============================================================
 
-const { test, expect } = require('../../fixtures');
-const { PRODUCTS, CUSTOMER } = require('../../constants/index');
+const { test, expect } = require('../fixtures');
+const { PRODUCTS, CUSTOMER } = require('../constants/index');
 
 test.describe('Checkout no Saucedemo', () => {
   // Pré-condição de todos os cenários: estar logada (fixture "productPage"),

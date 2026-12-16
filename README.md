@@ -30,13 +30,13 @@ Os usuários e senhas usados no projeto são os **públicos** do próprio Sauced
 
 ```
 playwright-testes-automatizados/
-├── constants/             # Usuários, produtos, dados do cliente (valores dos testes)
-├── elements/              # Seletores de DOM (botões, campos, etc.)
-├── features/              # Especificação em Gherkin (BDD, documentação)
-├── fixtures/              # Preparações prontas que os testes recebem (ex.: já logada)
-├── pages/                 # Page Object Model (comportamento da página)
-├── tests/
-│   └── ui/                # Testes de interface (specs)
+├── ui/                    # Tudo dos testes de interface (navegador)
+│   ├── constants/         # Usuários, produtos, dados do cliente (valores dos testes)
+│   ├── elements/          # Seletores de DOM (botões, campos, etc.)
+│   ├── features/          # Especificação em Gherkin (BDD, documentação)
+│   ├── fixtures/          # Preparações prontas que os testes recebem (ex.: já logada)
+│   ├── pages/             # Page Object Model (comportamento da página)
+│   └── tests/             # Arquivos de teste reais (specs)
 ├── playwright.config.js   # Configuração do Playwright
 ├── package.json           # Dependências e scripts
 └── README.md              # Este arquivo
@@ -46,28 +46,28 @@ playwright-testes-automatizados/
 
 | Pasta | Arquivo | O que é |
 |-------|---------|---------|
-| `features/` | `login.feature`, `produtos.feature`, `checkout.feature`, `acesso.feature` | 📖 **Documentação em Gherkin** (BDD) — regras do negócio |
-| `tests/ui/` | `login.spec.js` | 💻 **Código que roda** — o teste real no navegador |
-| `tests/ui/` | `produtos.spec.js` | 💻 Testes da lista de produtos e do carrinho |
-| `tests/ui/` | `checkout.spec.js` | 💻 Testes do fluxo de compra (checkout) |
-| `tests/ui/` | `acesso.spec.js` | 💻 Testes de controle de acesso (páginas internas sem login) |
-| `fixtures/` | `index.js` | 🧩 Preparações reutilizáveis (login pronto, páginas prontas) |
-| `pages/` | `loginPage.js`, `productPage.js`, `cartPage.js`, `checkoutPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
-| `elements/` | `loginForm.js`, `productList.js`, `cart.js`, `checkout.js` | 🔍 Seletores de DOM (campos, botões) |
-| `constants/` | `index.js` | 🔢 Usuários, produtos, dados do cliente |
+| `ui/features/` | `login.feature`, `produtos.feature`, `checkout.feature`, `acesso.feature` | 📖 **Documentação em Gherkin** (BDD) — regras do negócio |
+| `ui/tests/` | `login.spec.js` | 💻 **Código que roda** — o teste real no navegador |
+| `ui/tests/` | `produtos.spec.js` | 💻 Testes da lista de produtos e do carrinho |
+| `ui/tests/` | `checkout.spec.js` | 💻 Testes do fluxo de compra (checkout) |
+| `ui/tests/` | `acesso.spec.js` | 💻 Testes de controle de acesso (páginas internas sem login) |
+| `ui/fixtures/` | `index.js` | 🧩 Preparações reutilizáveis (login pronto, páginas prontas) |
+| `ui/pages/` | `loginPage.js`, `productPage.js`, `cartPage.js`, `checkoutPage.js` | 🧠 Comportamento de cada página (Page Object Model) |
+| `ui/elements/` | `loginForm.js`, `productList.js`, `cart.js`, `checkout.js` | 🔍 Seletores de DOM (campos, botões) |
+| `ui/constants/` | `index.js` | 🔢 Usuários, produtos, dados do cliente |
 
 ### Como funciona a separação
 
-- **`features/`**: arquivos `.feature` em formato Gherkin, escritos em português (`Dado/Quando/Então`).
+- **`ui/features/`**: arquivos `.feature` em formato Gherkin, escritos em português (`Dado/Quando/Então`).
   Serve como **documentação** da regra de negócio e pode ser lido por pessoas não técnicas.
-- **`tests/ui/`**: arquivos `.js` com o **código real** do Playwright para a interface.
+- **`ui/tests/`**: arquivos `.js` com o **código real** do Playwright para a interface.
   São os testes que o navegador executa automaticamente.
-- **`pages/`**: classes que encapsulam o comportamento de cada página.
+- **`ui/pages/`**: classes que encapsulam o comportamento de cada página.
   Evitam duplicação de código e facilitam a manutenção.
-- **`fixtures/`**: preparações que os testes pedem como parâmetro (por exemplo, `productPage` já logada),
+- **`ui/fixtures/`**: preparações que os testes pedem como parâmetro (por exemplo, `productPage` já logada),
   para não repetir o login em cada arquivo.
-- **`elements/`**: arquivos com os seletores de DOM, que ficam isolados para que uma mudança na tela seja corrigida em um lugar só.
-- **`constants/`**: valores usados pelos testes (usuários e senhas de demonstração, produtos, dados do cliente) centralizados.
+- **`ui/elements/`**: arquivos com os seletores de DOM, que ficam isolados para que uma mudança na tela seja corrigida em um lugar só.
+- **`ui/constants/`**: valores usados pelos testes (usuários e senhas de demonstração, produtos, dados do cliente) centralizados.
 - **`playwright.config.js`**: configuração do Playwright, incluindo a URL do site (`baseURL`) e o tempo padrão de cada ação (`actionTimeout`).
 
 ## Regras de ouro usadas
@@ -76,7 +76,7 @@ playwright-testes-automatizados/
    para que os seletores não fiquem espalhados pelo código dos testes.
 2. **Seletores estáveis** - prefere o atributo de teste do site (`data-test`),
    `name` e `role` em vez de CSS/XPath posicionais, que quebram com mudanças de design.
-3. **Valores centralizados** - usuários, senhas e dados de teste ficam em `constants/`,
+3. **Valores centralizados** - usuários, senhas e dados de teste ficam em `ui/constants/`,
    e a URL e o tempo de espera ficam no `playwright.config.js`, sem valores
    escritos direto nos testes.
 4. **Esperas em vez de checagem única** - as verificações esperam o resultado
@@ -84,7 +84,7 @@ playwright-testes-automatizados/
 5. **BDD em português** - os arquivos `.feature` documentam o que o
    teste faz, sem depender do código.
 6. **Fixtures para a preparação** - o que todo teste precisa antes de começar
-   (como estar logada) fica em `fixtures/`, e o teste só pede o que usa.
+   (como estar logada) fica em `ui/fixtures/`, e o teste só pede o que usa.
 7. **Evidências de falha** - quando um teste falha, o Playwright guarda uma captura
    de tela e o trace (passo a passo) em `test-results/`. Para abrir um trace:
    `npx playwright show-trace test-results/<pasta-do-teste>/trace.zip`.
@@ -157,16 +157,16 @@ da execução, na aba **Actions** do repositório, por 7 dias.
 
 ## Como adicionar um novo teste
 
-1. Crie um novo arquivo `tests/ui/novo-teste.spec.js`
-2. Importe `test` e `expect` de `../../fixtures` e peça as fixtures que você precisa
+1. Crie um novo arquivo `ui/tests/novo-teste.spec.js`
+2. Importe `test` e `expect` de `../fixtures` e peça as fixtures que você precisa
    (por exemplo, `async ({ productPage }) => { ... }`)
 3. Siga o padrão `test.describe` → `test(...)`
 4. Execute com `npx playwright test`
 
-## Como atualizar o BDD (`features/*.feature`)
+## Como atualizar o BDD (`ui/features/*.feature`)
 
 Os arquivos `.feature` são **apenas documentação**. Eles não são executados pelo
-Playwright. Cada um descreve o teste de mesmo nome em `tests/ui/`. Se quiser manter
+Playwright. Cada um descreve o teste de mesmo nome em `ui/tests/`. Se quiser manter
 os cenários atualizados, edite o arquivo correspondente seguindo a sintaxe Gherkin.
 A primeira linha `# language: pt` faz as palavras-chave serem em português:
 

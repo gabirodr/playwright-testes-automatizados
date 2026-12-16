@@ -7,7 +7,7 @@ const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
   // Pasta onde o Playwright procura os testes
-  testDir: './tests',
+  testDir: './ui/tests',
 
   // Tempo limite de cada teste (60 segundos)
   timeout: 60000,
