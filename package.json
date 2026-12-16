@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "npx playwright test",
+    "test:interface": "npx playwright test --project=ui",
+    "test:api": "npx playwright test --project=api",
     "test:login": "npx playwright test ui/tests/login.spec.js",
     "test:produtos": "npx playwright test ui/tests/produtos.spec.js",
     "test:checkout": "npx playwright test ui/tests/checkout.spec.js",
