@@ -10,6 +10,11 @@
 //  5. Buscar um usuário pelo id
 //  6. Buscar um usuário que não existe
 //  7. Apagar um usuário
+//  8. Editar um usuário (PUT) com dados válidos
+//  9. Editar mantendo o próprio e-mail
+//  10. Editar usando o e-mail de outro usuário
+//  11. Editar sem um campo obrigatório (um teste para cada campo)
+//  12. Editar um usuário que não existe (a API cria um novo)
 //
 //  Como rodar:
 //  npm run test:api
@@ -109,5 +114,88 @@ test.describe('API de usuários da ServeRest', () => {
     const busca = await usuariosApi.buscarPorId(usuarioCriado._id);
     expect(busca.status()).toBe(400);
     expect(await busca.json()).toEqual({ message: 'Usuário não encontrado' });
+  });
+
+  // ============================================================
+  // Cenário 8: editar com dados válidos
+  // O que prova a edição é o GET depois: o 200 sozinho não basta.
+  // ============================================================
+  test('editar usuário com dados válidos deve alterar os dados', async ({ usuariosApi, usuarioCriado }) => {
+    const { _id, ...dados } = usuarioCriado;
+    const novosDados = { ...dados, nome: 'Nome Editado', password: 'novaSenha' };
+
+    const resposta = await usuariosApi.editar(_id, novosDados);
+
+    expect(resposta.status()).toBe(200);
+    expect(await resposta.json()).toEqual({ message: 'Registro alterado com sucesso' });
+
+    // Os dados novos aparecem na busca
+    const busca = await usuariosApi.buscarPorId(_id);
+    expect(await busca.json()).toEqual({ ...novosDados, _id });
+  });
+
+  // ============================================================
+  // Cenário 9: reenviar o próprio e-mail não conta como repetido
+  // ============================================================
+  test('editar usuário mantendo o próprio e-mail deve retornar 200', async ({ usuariosApi, usuarioCriado }) => {
+    const { _id, ...dados } = usuarioCriado;
+
+    const resposta = await usuariosApi.editar(_id, { ...dados, nome: 'Outro Nome' });
+
+    expect(resposta.status()).toBe(200);
+    expect(await resposta.json()).toEqual({ message: 'Registro alterado com sucesso' });
+  });
+
+  // ============================================================
+  // Cenário 10: o e-mail de outro usuário não pode ser usado
+  // ============================================================
+  test('editar usuário com o e-mail de outro usuário deve retornar 400', async ({ usuariosApi, usuarioCriado }) => {
+    // Cria um segundo usuário, que fica com o e-mail a ser "roubado"
+    const outro = novoUsuario();
+    await usuariosApi.cadastrar(outro);
+
+    const { _id, ...dados } = usuarioCriado;
+    const resposta = await usuariosApi.editar(_id, { ...dados, email: outro.email });
+
+    expect(resposta.status()).toBe(400);
+    expect(await resposta.json()).toEqual({ message: 'Este email já está sendo usado' });
+  });
+
+  // ============================================================
+  // Cenário 11: cada campo obrigatório na edição, um teste para cada
+  // ============================================================
+  for (const campo of CAMPOS_OBRIGATORIOS) {
+    test(`editar usuário sem ${campo} deve retornar 400`, async ({ usuariosApi, usuarioCriado }) => {
+      const { _id, ...dados } = usuarioCriado;
+      delete dados[campo];
+
+      const resposta = await usuariosApi.editar(_id, dados);
+
+      expect(resposta.status()).toBe(400);
+      expect(await resposta.json()).toEqual({ [campo]: `${campo} é obrigatório` });
+    });
+  }
+
+  // ============================================================
+  // Cenário 12: editar um usuário que não existe
+  // Comportamento OBSERVADO da ServeRest, que provavelmente é um defeito
+  // dela: em vez de devolver erro (404), o PUT CRIA um usuário novo, com
+  // um id gerado pela API (e não o id enviado). Se a API for corrigida,
+  // este teste deve ser revisto.
+  // ============================================================
+  test('editar usuário que não existe cria um usuário novo (comportamento da ServeRest)', async ({ usuariosApi }) => {
+    const idEnviado = 'idInexistente123';
+
+    const resposta = await usuariosApi.editar(idEnviado, novoUsuario());
+    const corpo = await resposta.json();
+
+    expect(resposta.status()).toBe(201);
+    expect(corpo.message).toBe('Cadastro realizado com sucesso');
+    // O id do usuário criado é gerado pela API, e não é o que foi enviado
+    expect(corpo._id).toMatch(/^[A-Za-z0-9]{16}$/);
+    expect(corpo._id).not.toBe(idEnviado);
+
+    // O usuário criado existe de verdade
+    expect((await usuariosApi.buscarPorId(corpo._id)).status()).toBe(200);
   });
 });

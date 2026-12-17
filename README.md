@@ -42,6 +42,9 @@ cada teste cria os seus próprios dados (com e-mail único) e apaga tudo no fina
 - Buscar um usuário pelo id retorna os dados cadastrados
 - Buscar um usuário que não existe retorna 400
 - Apagar um usuário o remove de verdade
+- Editar um usuário altera os dados de verdade (conferido com uma busca depois), inclusive mantendo o próprio e-mail
+- Editar um usuário com o e-mail de outro retorna 400, e sem um campo obrigatório retorna 400 com a mensagem do campo
+- Editar um usuário que não existe **cria** um usuário novo (201), um comportamento da ServeRest registrado em teste
 - Login válido retorna 200 e o token (formato Bearer)
 - Login com senha errada ou com e-mail inexistente retorna 401, com a mesma mensagem (a API não revela se o e-mail existe)
 - Login sem e-mail ou sem senha retorna 400 com a mensagem do campo
@@ -55,6 +58,9 @@ cada teste cria os seus próprios dados (com e-mail único) e apaga tudo no fina
 - Cadastrar um produto com preço negativo ou em texto retorna 400
 - Buscar um produto pelo id retorna os dados cadastrados; buscar um que não existe retorna 400
 - Apagar um produto sem token retorna 401, como usuário comum retorna 403 e como administrador o remove de verdade
+- Editar um produto como administrador altera os dados de verdade; sem token (401) ou como usuário comum (403) não altera nada
+- Editar um produto com o nome de outro, sem um campo obrigatório ou com preço negativo retorna 400
+- Editar um produto que não existe **cria** um produto novo (201), um comportamento da ServeRest registrado em teste
 
 ## Estrutura do projeto
 

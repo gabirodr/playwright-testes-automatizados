@@ -14,6 +14,11 @@
 //  6. Buscar um produto pelo id
 //  7. Buscar um produto que não existe
 //  8. Apagar um produto (sem token, como usuário comum e como administrador)
+//  9. Editar um produto (PUT) como administrador
+//  10. Editar sem token ou como usuário comum
+//  11. Editar com o nome de outro produto
+//  12. Editar sem um campo obrigatório (um teste para cada campo) ou com preço negativo
+//  13. Editar um produto que não existe (a API cria um novo)
 //
 //  Como rodar:
 //  npm run test:api
@@ -172,5 +177,112 @@ test.describe('API de produtos da ServeRest', () => {
     const busca = await produtosApi.buscarPorId(produtoCriado._id);
     expect(busca.status()).toBe(400);
     expect(await busca.json()).toEqual({ message: 'Produto não encontrado' });
+  });
+
+  // ============================================================
+  // Cenário 9: administrador edita o produto
+  // O que prova a edição é o GET depois: o 200 sozinho não basta.
+  // ============================================================
+  test('editar produto como administrador deve alterar os dados', async ({ produtosApi, produtoCriado, tokenAdmin }) => {
+    const { _id, ...dados } = produtoCriado;
+    const novosDados = { ...dados, preco: 250, quantidade: 3 };
+
+    const resposta = await produtosApi.editar(_id, novosDados, tokenAdmin);
+
+    expect(resposta.status()).toBe(200);
+    expect(await resposta.json()).toEqual({ message: 'Registro alterado com sucesso' });
+
+    // Os dados novos aparecem na busca
+    const busca = await produtosApi.buscarPorId(_id);
+    expect(await busca.json()).toEqual({ ...novosDados, _id });
+  });
+
+  // ============================================================
+  // Cenário 10: sem permissão para editar
+  // ============================================================
+  test('editar produto sem token deve retornar 401 e não alterar nada', async ({ produtosApi, produtoCriado }) => {
+    const { _id, ...dados } = produtoCriado;
+
+    const resposta = await produtosApi.editar(_id, { ...dados, preco: 999 });
+
+    expect(resposta.status()).toBe(401);
+    expect(await resposta.json()).toEqual({ message: MENSAGEM_SEM_TOKEN });
+
+    // O produto continua como estava
+    expect(await (await produtosApi.buscarPorId(_id)).json()).toEqual(produtoCriado);
+  });
+
+  test('editar produto como usuário comum deve retornar 403 e não alterar nada', async ({ produtosApi, produtoCriado, tokenComum }) => {
+    const { _id, ...dados } = produtoCriado;
+
+    const resposta = await produtosApi.editar(_id, { ...dados, preco: 999 }, tokenComum);
+
+    expect(resposta.status()).toBe(403);
+    expect(await resposta.json()).toEqual({ message: MENSAGEM_SO_ADMIN });
+
+    // O produto continua como estava
+    expect(await (await produtosApi.buscarPorId(_id)).json()).toEqual(produtoCriado);
+  });
+
+  // ============================================================
+  // Cenário 11: o nome de outro produto não pode ser usado
+  // ============================================================
+  test('editar produto com o nome de outro produto deve retornar 400', async ({ produtosApi, produtoCriado, tokenAdmin }) => {
+    // Cria um segundo produto, que fica com o nome a ser "roubado"
+    const outro = novoProduto();
+    await produtosApi.cadastrar(outro, tokenAdmin);
+
+    const { _id, ...dados } = produtoCriado;
+    const resposta = await produtosApi.editar(_id, { ...dados, nome: outro.nome }, tokenAdmin);
+
+    expect(resposta.status()).toBe(400);
+    expect(await resposta.json()).toEqual({ message: 'Já existe produto com esse nome' });
+  });
+
+  // ============================================================
+  // Cenário 12: campos obrigatórios e preço inválido na edição
+  // ============================================================
+  for (const campo of CAMPOS_OBRIGATORIOS) {
+    test(`editar produto sem ${campo} deve retornar 400`, async ({ produtosApi, produtoCriado, tokenAdmin }) => {
+      const { _id, ...dados } = produtoCriado;
+      delete dados[campo];
+
+      const resposta = await produtosApi.editar(_id, dados, tokenAdmin);
+
+      expect(resposta.status()).toBe(400);
+      expect(await resposta.json()).toEqual({ [campo]: `${campo} é obrigatório` });
+    });
+  }
+
+  test('editar produto com preço negativo deve retornar 400', async ({ produtosApi, produtoCriado, tokenAdmin }) => {
+    const { _id, ...dados } = produtoCriado;
+
+    const resposta = await produtosApi.editar(_id, { ...dados, preco: -5 }, tokenAdmin);
+
+    expect(resposta.status()).toBe(400);
+    expect(await resposta.json()).toEqual({ preco: 'preco deve ser um número positivo' });
+  });
+
+  // ============================================================
+  // Cenário 13: editar um produto que não existe
+  // Comportamento OBSERVADO da ServeRest, que provavelmente é um defeito
+  // dela: em vez de devolver erro (404), o PUT CRIA um produto novo, com
+  // um id gerado pela API (e não o id enviado). Se a API for corrigida,
+  // este teste deve ser revisto.
+  // ============================================================
+  test('editar produto que não existe cria um produto novo (comportamento da ServeRest)', async ({ produtosApi, tokenAdmin }) => {
+    const idEnviado = 'idInexistente123';
+
+    const resposta = await produtosApi.editar(idEnviado, novoProduto(), tokenAdmin);
+    const corpo = await resposta.json();
+
+    expect(resposta.status()).toBe(201);
+    expect(corpo.message).toBe('Cadastro realizado com sucesso');
+    // O id do produto criado é gerado pela API, e não é o que foi enviado
+    expect(corpo._id).toMatch(/^[A-Za-z0-9]{16}$/);
+    expect(corpo._id).not.toBe(idEnviado);
+
+    // O produto criado existe de verdade
+    expect((await produtosApi.buscarPorId(corpo._id)).status()).toBe(200);
   });
 });

@@ -39,6 +39,27 @@ class ProdutosApi {
     return resposta;
   }
 
+  /**
+   * Edita um produto (PUT /produtos/{id}) e devolve a resposta.
+   * Se o id não existir, a ServeRest CRIA um produto novo (201), com um
+   * _id gerado por ela. Nesse caso o _id e o token são guardados para a limpeza.
+   * @param {string} id
+   * @param {object} produto
+   * @param {string} [token]
+   */
+  async editar(id, produto, token) {
+    const resposta = await this.request.put(`/produtos/${id}`, {
+      data: produto,
+      headers: this.cabecalho(token),
+    });
+
+    if (resposta.status() === 201) {
+      const { _id } = await resposta.json();
+      this.criados.push({ id: _id, token });
+    }
+    return resposta;
+  }
+
   /** Busca um produto pelo id (GET /produtos/{id}). Não exige token. */
   async buscarPorId(id) {
     return this.request.get(`/produtos/${id}`);
