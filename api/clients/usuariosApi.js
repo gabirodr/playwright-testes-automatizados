@@ -31,6 +31,21 @@ class UsuariosApi {
     return resposta;
   }
 
+  /**
+   * Edita um usuário (PUT /usuarios/{id}) e devolve a resposta.
+   * Se o id não existir, a ServeRest CRIA um usuário novo (201), com um
+   * _id gerado por ela. Nesse caso o _id é guardado para a limpeza.
+   */
+  async editar(id, usuario) {
+    const resposta = await this.request.put(`/usuarios/${id}`, { data: usuario });
+
+    if (resposta.status() === 201) {
+      const { _id } = await resposta.json();
+      this.criados.push(_id);
+    }
+    return resposta;
+  }
+
   /** Busca um usuário pelo id (GET /usuarios/{id}). */
   async buscarPorId(id) {
     return this.request.get(`/usuarios/${id}`);
