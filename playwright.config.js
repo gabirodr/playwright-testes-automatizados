@@ -5,11 +5,14 @@
 //  Os testes são divididos em "projects", grupos com ajustes próprios:
 //  - ui:  testes de interface, no navegador (Saucedemo)
 //  - api: testes de API, sem navegador (ServeRest)
+//  - backend: fluxos de backend end-to-end, encadeando várias chamadas
+//             da API (ServeRest)
 //
 //  Como rodar:
-//  npx playwright test                  (todos)
-//  npx playwright test --project=ui     (só interface)
-//  npx playwright test --project=api    (só API)
+//  npx playwright test                       (todos)
+//  npx playwright test --project=ui          (só interface)
+//  npx playwright test --project=api         (só API)
+//  npx playwright test --project=backend     (só backend end-to-end)
 // ============================================================
 
 const { defineConfig } = require('@playwright/test');
@@ -45,6 +48,14 @@ module.exports = defineConfig({
       testDir: './api/tests',
       // Sem navegador: só o endereço-base, que as chamadas usam como prefixo
       // (por exemplo, post('/usuarios') vira https://serverest.dev/usuarios)
+      use: {
+        baseURL: 'https://serverest.dev',
+      },
+    },
+    {
+      name: 'backend',
+      testDir: './backend/tests',
+      // Mesma API dos testes de API, só que com fluxos de várias chamadas
       use: {
         baseURL: 'https://serverest.dev',
       },
