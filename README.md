@@ -2,11 +2,12 @@
 
 [![Testes Playwright](https://github.com/gabirodr/playwright-testes-automatizados/actions/workflows/playwright.yml/badge.svg)](https://github.com/gabirodr/playwright-testes-automatizados/actions/workflows/playwright.yml)
 
-Projeto de testes automatizados usando **Playwright em JavaScript** (sem TypeScript), em duas frentes:
+Projeto de testes automatizados usando **Playwright em JavaScript** (sem TypeScript), em três frentes:
 
 - **Interface (E2E):** login, produtos, carrinho, checkout e controle de acesso em https://www.saucedemo.com,
   um site de demonstração feito para treinar automação de testes.
 - **API:** usuários, login e produtos em https://serverest.dev, uma API pública feita para treinar testes de API.
+- **Backend end-to-end:** o fluxo de compra na mesma API, encadeando várias chamadas (produto, carrinho, estoque).
 
 Os usuários e senhas da interface são os **públicos** do próprio Saucedemo. Nos testes de API,
 cada teste cria os seus próprios dados (com e-mail único) e apaga tudo no final.
@@ -62,6 +63,15 @@ cada teste cria os seus próprios dados (com e-mail único) e apaga tudo no fina
 - Editar um produto com o nome de outro, sem um campo obrigatório ou com preço negativo retorna 400
 - Editar um produto que não existe **cria** um produto novo (201), um comportamento da ServeRest registrado em teste
 
+### Backend end-to-end (ServeRest)
+
+Cada teste conta uma história com várias chamadas e confere o **efeito** entre elas, principalmente o estoque:
+
+- Compra concluída: o estoque fica reduzido, o carrinho guarda os itens com o preço calculado e depois some
+- Compra cancelada: o estoque volta ao que era e o carrinho some
+- Pedir mais do que existe no estoque é recusado, sem alterar o estoque nem criar carrinho
+- Um produto que está num carrinho não pode ser apagado, e só pode depois que a compra é cancelada
+
 ## Estrutura do projeto
 
 ```
@@ -74,12 +84,16 @@ playwright-testes-automatizados/
 │   ├── pages/             # Page Object Model (comportamento da página)
 │   └── tests/             # Arquivos de teste reais (specs)
 ├── api/                   # Tudo dos testes de API (sem navegador)
-│   ├── clients/           # Como chamar cada endpoint (usuariosApi, loginApi, produtosApi)
+│   ├── clients/           # Como chamar cada endpoint (usuariosApi, loginApi, produtosApi, carrinhosApi)
 │   ├── data/              # Geração de dados únicos (usuário com e-mail novo, produto com nome novo)
 │   ├── features/          # Especificação em Gherkin (BDD, documentação)
 │   ├── fixtures/          # Preparações prontas (clientes, tokens, usuário e produto criados, limpeza)
 │   └── tests/             # Arquivos de teste reais (specs)
-├── playwright.config.js   # Configuração do Playwright (projects ui e api)
+├── backend/               # Testes de backend end-to-end (fluxos com várias chamadas)
+│   ├── features/          # Especificação em Gherkin (BDD, documentação)
+│   ├── fixtures/          # Estende as fixtures de api/ (acrescenta o cliente de carrinhos)
+│   └── tests/             # Arquivos de teste reais (specs)
+├── playwright.config.js   # Configuração do Playwright (projects ui, api e backend)
 ├── package.json           # Dependências e scripts
 └── README.md              # Este arquivo
 ```
@@ -101,8 +115,11 @@ playwright-testes-automatizados/
 | `api/tests/` | `usuarios.spec.js` | 💻 Testes da API de usuários (cadastro, busca, exclusão) |
 | `api/tests/` | `login.spec.js` | 💻 Testes da API de login (token, senha errada, campos obrigatórios) |
 | `api/tests/` | `produtos.spec.js` | 💻 Testes da API de produtos (permissões, validações, busca, exclusão) |
-| `api/clients/` | `usuariosApi.js`, `loginApi.js`, `produtosApi.js` | 🌐 Como chamar os endpoints (sem asserts) |
+| `api/clients/` | `usuariosApi.js`, `loginApi.js`, `produtosApi.js`, `carrinhosApi.js` | 🌐 Como chamar os endpoints (sem asserts) |
 | `api/data/` | `usuario.js`, `produto.js` | 🔢 Gera usuário e produto novos, com e-mail e nome que nunca se repetem |
+| `backend/features/` | `compra.feature` | 📖 Documentação em Gherkin do fluxo de compra |
+| `backend/tests/` | `compra.spec.js` | 💻 Fluxo de compra: concluir, cancelar, estoque insuficiente, produto em carrinho |
+| `backend/fixtures/` | `index.js` | 🧩 Reaproveita as fixtures de `api/` e acrescenta o cliente de carrinhos |
 | `api/fixtures/` | `index.js` | 🧩 Clientes, tokens (administrador e comum), usuário e produto criados; apaga o que foi cadastrado no fim |
 
 ### Como funciona a separação
@@ -124,8 +141,10 @@ playwright-testes-automatizados/
 - **`api/fixtures/`**: entrega os clientes da API, tokens prontos (administrador e usuário comum) e um usuário
   ou produto já cadastrado. Tudo que o teste cadastrar é apagado no fim, **mesmo se o teste falhar**.
   Os produtos são apagados antes dos usuários, porque o token de um administrador apagado deixa de valer.
-- **`playwright.config.js`**: configuração do Playwright, dividida em dois **projects**:
-  `ui` (navegador, Saucedemo) e `api` (sem navegador, ServeRest), cada um com a sua pasta e o seu `baseURL`.
+- **`backend/`**: fluxos que encadeiam várias chamadas da API. Não repete código: as fixtures **estendem** as de
+  `api/` (a dependência vai só de `backend` para `api`, nunca o contrário).
+- **`playwright.config.js`**: configuração do Playwright, dividida em três **projects**:
+  `ui` (navegador, Saucedemo), `api` e `backend` (sem navegador, ServeRest), cada um com a sua pasta e o seu `baseURL`.
 
 ## Regras de ouro usadas
 
@@ -142,8 +161,10 @@ playwright-testes-automatizados/
    teste faz, sem depender do código.
 6. **Fixtures para a preparação** - o que todo teste precisa antes de começar
    (como estar logada) fica em `ui/fixtures/`, e o teste só pede o que usa.
-7. **Dados únicos e limpeza na API** - cada teste de API gera os seus próprios dados
+7. **Dados únicos e limpeza na API e no backend** - cada teste de API gera os seus próprios dados
    e apaga o que criou, para os testes não dependerem uns dos outros nem sujarem a API compartilhada.
+   A ordem importa: carrinhos, depois produtos, depois usuários (um produto em carrinho não pode ser apagado,
+   e o token de um usuário apagado deixa de valer).
 8. **Evidências de falha** - quando um teste falha, o Playwright guarda uma captura
    de tela e o trace (passo a passo) em `test-results/`. Para abrir um trace:
    `npx playwright show-trace test-results/<pasta-do-teste>/trace.zip`.
@@ -176,9 +197,10 @@ O segundo comando baixa o navegador que o Playwright usa nos testes.
 # Todos os testes (interface e API)
 npm test
 
-# Somente interface ou somente API
+# Somente interface, somente API ou somente backend end-to-end
 npm run test:interface
 npm run test:api
+npm run test:backend
 
 # Somente uma área da interface
 npm run test:login
@@ -212,7 +234,7 @@ Isso abre o **Playwright Inspector**, uma janela que executa o teste passo a pas
 
 ## Integração contínua (CI)
 
-Os testes (interface e API) rodam sozinhos no **GitHub Actions** a cada Pull Request e a cada push na `main`
+Os testes (interface, API e backend) rodam sozinhos no **GitHub Actions** a cada Pull Request e a cada push na `main`
 (arquivo `.github/workflows/playwright.yml`). Também dá para rodar na hora, pelo botão
 **Run workflow** da aba Actions. O selo no topo mostra o resultado da última execução.
 
@@ -236,10 +258,16 @@ da execução, na aba **Actions** do repositório, por 7 dias.
 3. Gere os dados com `novoUsuario()` ou `novoProduto()`, para o e-mail e o nome nunca repetirem
 4. Execute com `npm run test:api`
 
-## Como atualizar o BDD (`ui/features/*.feature` e `api/features/*.feature`)
+**Backend end-to-end:**
+
+1. Crie o arquivo em `backend/tests/` e importe `test` e `expect` de `../fixtures` (que já traz tudo o que as fixtures de `api/` oferecem, mais o `carrinhosApi`)
+2. Conte uma história com várias chamadas e confira o **efeito** entre elas (por exemplo, o estoque)
+3. Execute com `npm run test:backend`
+
+## Como atualizar o BDD (`ui/features`, `api/features` e `backend/features`)
 
 Os arquivos `.feature` são **apenas documentação**. Eles não são executados pelo
-Playwright. Cada um descreve o teste de mesmo nome em `ui/tests/` ou `api/tests/`. Se quiser manter
+Playwright. Cada um descreve o teste de mesmo nome em `ui/tests/`, `api/tests/` ou `backend/tests/`. Se quiser manter
 os cenários atualizados, edite o arquivo correspondente seguindo a sintaxe Gherkin.
 A primeira linha `# language: pt` faz as palavras-chave serem em português:
 
