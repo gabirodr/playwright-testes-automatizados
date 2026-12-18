@@ -1,8 +1,9 @@
-# Testes automatizados com Playwright (interface e API)
+# Portfólio de automação de testes: interface, API, backend e desempenho
 
 [![Testes Playwright](https://github.com/gabirodr/playwright-testes-automatizados/actions/workflows/playwright.yml/badge.svg)](https://github.com/gabirodr/playwright-testes-automatizados/actions/workflows/playwright.yml)
 
-Projeto de testes automatizados usando **Playwright em JavaScript** (sem TypeScript), em quatro frentes:
+Projeto de automação de testes em quatro frentes. Interface, API e backend usam **Playwright em JavaScript**
+(sem TypeScript), e o desempenho usa o **k6**:
 
 - **Interface (E2E):** login, produtos, carrinho, checkout e controle de acesso em https://www.saucedemo.com,
   um site de demonstração feito para treinar automação de testes.
@@ -198,6 +199,8 @@ playwright-testes-automatizados/
 ### Requisitos
 
 - **Node.js 20 ou mais recente** (https://nodejs.org)
+- **k6** (opcional): só para os testes de desempenho (instalação explicada mais abaixo)
+- **Conexão com a internet**, porque os testes usam sites públicos feitos para treino
 
 ### 1. Instalar as dependências
 
@@ -211,7 +214,7 @@ O segundo comando baixa o navegador que o Playwright usa nos testes.
 ### 2. Rodar os testes
 
 ```bash
-# Todos os testes (interface e API)
+# Todos os testes do Playwright (interface, API e backend)
 npm test
 
 # Somente interface, somente API ou somente backend end-to-end
@@ -223,6 +226,7 @@ npm run test:backend
 npm run test:login
 npm run test:produtos
 npm run test:checkout
+npm run test:acesso
 
 # Com relatório HTML
 npx playwright test --reporter=html
