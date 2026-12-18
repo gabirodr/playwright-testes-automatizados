@@ -1,7 +1,7 @@
 {
   "name": "playwright-poc",
   "version": "1.0.0",
-  "description": "Testes E2E para loja Saucedemo",
+  "description": "Testes automatizados de interface, API, backend e desempenho",
   "main": "index.js",
   "scripts": {
     "test": "npx playwright test",
