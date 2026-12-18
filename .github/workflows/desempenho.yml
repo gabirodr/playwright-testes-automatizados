@@ -1,0 +1,56 @@
+# ============================================================
+#  Testes de desempenho (k6)
+#
+#  Roda SÓ quando alguém clica em "Run workflow" na aba Actions do
+#  repositório, escolhendo qual teste executar. Não roda a cada Pull
+#  Request nem a cada push, porque teste de carga não deve ser disparado
+#  automaticamente contra um serviço compartilhado.
+#
+#  O resumo de cada execução fica disponível como artefato.
+# ============================================================
+name: Testes de desempenho
+
+on:
+  workflow_dispatch:
+    inputs:
+      teste:
+        description: 'Qual teste de desempenho rodar'
+        required: true
+        default: smoke
+        type: choice
+        options:
+          - smoke
+          - carga
+          - estresse
+
+# O workflow só precisa ler o código do repositório
+permissions:
+  contents: read
+
+jobs:
+  desempenho:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Instala o k6 (ação oficial da Grafana)
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      # O nome do teste vai por variável de ambiente, e não direto no comando
+      - name: Rodar o teste de desempenho
+        env:
+          TESTE: ${{ inputs.teste }}
+        run: k6 run --summary-export=resumo-desempenho.json "desempenho/${TESTE}.js"
+
+      # Guarda o resumo mesmo se algum critério falhar
+      - name: Guardar o resumo
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: resumo-desempenho-${{ inputs.teste }}
+          path: resumo-desempenho.json
+          retention-days: 7

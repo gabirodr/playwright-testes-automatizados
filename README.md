@@ -2,12 +2,14 @@
 
 [![Testes Playwright](https://github.com/gabirodr/playwright-testes-automatizados/actions/workflows/playwright.yml/badge.svg)](https://github.com/gabirodr/playwright-testes-automatizados/actions/workflows/playwright.yml)
 
-Projeto de testes automatizados usando **Playwright em JavaScript** (sem TypeScript), em três frentes:
+Projeto de testes automatizados usando **Playwright em JavaScript** (sem TypeScript), em quatro frentes:
 
 - **Interface (E2E):** login, produtos, carrinho, checkout e controle de acesso em https://www.saucedemo.com,
   um site de demonstração feito para treinar automação de testes.
 - **API:** usuários, login e produtos em https://serverest.dev, uma API pública feita para treinar testes de API.
 - **Backend end-to-end:** o fluxo de compra na mesma API, encadeando várias chamadas (produto, carrinho, estoque).
+- **Desempenho (k6):** testes de fumaça, carga e estresse contra https://quickpizza.grafana.com, um serviço da
+  Grafana feito para treinar testes com o k6.
 
 Os usuários e senhas da interface são os **públicos** do próprio Saucedemo. Nos testes de API,
 cada teste cria os seus próprios dados (com e-mail único) e apaga tudo no final.
@@ -72,6 +74,16 @@ Cada teste conta uma história com várias chamadas e confere o **efeito** entre
 - Pedir mais do que existe no estoque é recusado, sem alterar o estoque nem criar carrinho
 - Um produto que está num carrinho não pode ser apagado, e só pode depois que a compra é cancelada
 
+### Desempenho (k6)
+
+Cada teste tem critérios de aprovação (`thresholds`): se algum for ultrapassado, o k6 termina com erro.
+
+- **Fumaça (smoke):** 1 usuário virtual por 10 segundos, sem nenhum erro aceito. Confirma que o sistema responde.
+- **Carga (load):** sobe até 5 usuários, mantém por 20 segundos e desce. Verifica o desempenho no uso normal
+  (menos de 1% de erros e 95% das respostas em menos de 500 ms).
+- **Estresse (stress):** degraus de 5, 10 e 15 usuários, com critérios mais folgados. Mostra como o sistema se
+  comporta quando a carga passa do normal.
+
 ## Estrutura do projeto
 
 ```
@@ -93,6 +105,7 @@ playwright-testes-automatizados/
 │   ├── features/          # Especificação em Gherkin (BDD, documentação)
 │   ├── fixtures/          # Estende as fixtures de api/ (acrescenta o cliente de carrinhos)
 │   └── tests/             # Arquivos de teste reais (specs)
+├── desempenho/            # Testes de desempenho com o k6 (smoke, carga e estresse)
 ├── playwright.config.js   # Configuração do Playwright (projects ui, api e backend)
 ├── package.json           # Dependências e scripts
 └── README.md              # Este arquivo
@@ -120,6 +133,7 @@ playwright-testes-automatizados/
 | `backend/features/` | `compra.feature` | 📖 Documentação em Gherkin do fluxo de compra |
 | `backend/tests/` | `compra.spec.js` | 💻 Fluxo de compra: concluir, cancelar, estoque insuficiente, produto em carrinho |
 | `backend/fixtures/` | `index.js` | 🧩 Reaproveita as fixtures de `api/` e acrescenta o cliente de carrinhos |
+| `desempenho/` | `smoke.js`, `carga.js`, `estresse.js` | ⏱️ Testes de desempenho com o k6, um para cada tipo (explicados no topo de cada arquivo) |
 | `api/fixtures/` | `index.js` | 🧩 Clientes, tokens (administrador e comum), usuário e produto criados; apaga o que foi cadastrado no fim |
 
 ### Como funciona a separação
@@ -143,6 +157,8 @@ playwright-testes-automatizados/
   Os produtos são apagados antes dos usuários, porque o token de um administrador apagado deixa de valer.
 - **`backend/`**: fluxos que encadeiam várias chamadas da API. Não repete código: as fixtures **estendem** as de
   `api/` (a dependência vai só de `backend` para `api`, nunca o contrário).
+- **`desempenho/`**: scripts do k6 (JavaScript, mas executados pelo próprio k6, e não pelo Node). Cada arquivo
+  traz no topo para que serve o teste e quando usá-lo.
 - **`playwright.config.js`**: configuração do Playwright, dividida em três **projects**:
   `ui` (navegador, Saucedemo), `api` e `backend` (sem navegador, ServeRest), cada um com a sua pasta e o seu `baseURL`.
 
@@ -174,6 +190,7 @@ playwright-testes-automatizados/
 - **Playwright** - framework de testes E2E (navegador Chromium)
 - **JavaScript (Node.js 20 ou mais recente)** - linguagem e ambiente de execução
 - **Playwright `request`** - chamadas HTTP dos testes de API, sem navegador
+- **k6** - ferramenta da Grafana para testes de desempenho (carga e estresse)
 - **Gherkin** - linguagem de especificação para BDD (arquivos `.feature`)
 
 ## Como rodar os testes
@@ -214,6 +231,20 @@ npx playwright show-report
 
 Por padrão os testes rodam **sem janela** (headless), que é mais rápido.
 
+### Testes de desempenho (k6)
+
+O k6 é um programa à parte (não vem do `npm`). Instale-o seguindo
+https://grafana.com/docs/k6/latest/set-up/install-k6/ (no Windows: `winget install GrafanaLabs.k6`).
+
+```bash
+npm run test:smoke      # 1 usuário, 10 segundos
+npm run test:carga      # sobe até 5 usuários, 40 segundos
+npm run test:estresse   # degraus até 15 usuários, 55 segundos
+```
+
+Se algum critério de aprovação for ultrapassado, o k6 mostra o critério com `✗` e termina com código de saída
+diferente de zero. Os alvos são mantidos com carga baixa de propósito, porque o serviço é compartilhado.
+
 ### 3. Acompanhar os testes na tela
 
 ```bash
@@ -240,6 +271,13 @@ Os testes (interface, API e backend) rodam sozinhos no **GitHub Actions** a cada
 
 Se algum teste falhar, o relatório HTML e os traces ficam disponíveis como **artefato**
 da execução, na aba **Actions** do repositório, por 7 dias.
+
+### Testes de desempenho na CI
+
+Os testes de desempenho têm um workflow à parte (`.github/workflows/desempenho.yml`) que **só roda sob demanda**:
+na aba **Actions**, escolha **Testes de desempenho**, clique em **Run workflow** e selecione `smoke`, `carga`
+ou `estresse`. Eles não rodam a cada Pull Request, porque teste de carga não deve ser disparado automaticamente
+contra um serviço compartilhado. O resumo de cada execução fica como artefato por 7 dias.
 
 ## Como adicionar um novo teste
 
