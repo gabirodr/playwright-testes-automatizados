@@ -1,5 +1,5 @@
 {
-  "name": "playwright-poc",
+  "name": "portfolio-automacao-testes",
   "version": "1.0.0",
   "description": "Testes automatizados de interface, API, backend e desempenho",
   "main": "index.js",
