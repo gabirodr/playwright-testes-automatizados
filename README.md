@@ -1,6 +1,6 @@
 # Portfólio de automação de testes: interface, API, backend e desempenho
 
-[![Testes Playwright](https://github.com/gabirodr/playwright-testes-automatizados/actions/workflows/playwright.yml/badge.svg)](https://github.com/gabirodr/playwright-testes-automatizados/actions/workflows/playwright.yml)
+[![Testes Playwright](https://github.com/gabirodr/portfolio-automacao-testes/actions/workflows/playwright.yml/badge.svg)](https://github.com/gabirodr/portfolio-automacao-testes/actions/workflows/playwright.yml)
 
 Projeto de automação de testes em quatro frentes. Interface, API e backend usam **Playwright em JavaScript**
 (sem TypeScript), e o desempenho usa o **k6**:
@@ -88,7 +88,7 @@ Cada teste tem critérios de aprovação (`thresholds`): se algum for ultrapassa
 ## Estrutura do projeto
 
 ```
-playwright-testes-automatizados/
+portfolio-automacao-testes/
 ├── ui/                    # Tudo dos testes de interface (navegador)
 │   ├── constants/         # Usuários, produtos, dados do cliente (valores dos testes)
 │   ├── elements/          # Seletores de DOM (botões, campos, etc.)
